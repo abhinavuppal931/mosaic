@@ -89,6 +89,21 @@ Pick seats and weights per `references/seats.md` and the board setting in `roste
 4. Every seat needs an agent file (`agents/seat-<key>.md`) and a brain folder. Skip and name any that do not have both.
 5. Weights 1 to 3 per seat with a one-line reason; exactly one or two seats at 3.
 
+## Calling the council live (chat updates while it runs)
+
+A council takes minutes. Your chat lines while it runs are the user's view of the debate, so call it like a sharp analyst calling a live meeting: what each seat thinks and where the room is heading. Never a log of files and cards.
+
+- **Every line carries content.** Never "X's card is in", "four of seven", "waiting for", "saving and scoring" or file names. When a card lands, give the seat, its stance and score, and its point in your own words. Round 1: `**Taleb**: Hold, 4/10. The add turns a sound position into a concentration; one bad quarter and it hurts.`
+- **Batch what lands together.** Cards that arrive close together go in one short block, one line per seat. Say nothing while you wait.
+- **Open each round with a header line** that says where things stand, in bold: `**Round 1 of 3: the blind opening.** Seven seats, none of them knows your lean yet.`
+- **Close each round with the state of play**, the moment worth reading: the score race, the split and the crux in one or two lines. `Round 1 is a dead heat: Hold and Add after the report both at 6.1. The split is over whether the report is the catalyst or the risk.` Then the turn: `Now they see your lean toward Add.`
+- **Round 2 is about movement and clashes.** Lead with who moved and by how much (the card's MOVED line), then the sharpest disagreement as one seat answering another: `**Munger** moves Add from 5 to 6 after Lynch's point on the order book. **Burry** goes after Lee: the theme is real, the price already counts on it.` Seats that held, in one line together.
+- **Round 3 is a vote count.** Tally as votes land, and name every amendment or dissent: `Five endorse. **Taleb** endorses with an amendment: cap the add until the report is out.`
+- **Point to the Room twice:** once as Round 1 starts, and once just before the verdict ("The verdict is going up in the Room now").
+- **End on the verdict, not on housekeeping.** The citation check, the journal and file writes happen without a word unless something fails.
+
+Keep it honest. Paraphrase only: no quotation marks around a seat's words until Step 8 has checked them. Use only numbers from the cards and `score.mjs`. Never add drama the cards don't have. A close room is a close room. Plain words, short sentences, bold seat names, no emojis, no exclamation marks, no hype, and nothing that reads as advice: the stances are the seats' views.
+
 ## Step 4: Round 1, blind opening
 
 Spawn every seat in **one message**, in parallel, foreground, with the Round 1 prompt from `references/round-prompts.md`. Agent type: `mosaic:seat-<key>` (plugin agents are namespaced `plugin:agent`). If that type is not registered, try `seat-<key>`; if neither is, use `general-purpose` with the fallback lines in `round-prompts.md`.
