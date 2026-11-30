@@ -52,7 +52,7 @@ It prints a "First-run check" block and ends with "Ready." (exit 0) or the items
 
 - **Node.js FIX**: stop. Tell the user the next step it printed, word for word. Nothing else in Mosaic runs without Node 20 or later.
 - **Mosaic home FIX**: stop and give the next step it printed.
-- **SEC contact FIX**: a macro question does not need it, so go on. For a ticker or portfolio council, ask the user once in chat for their name and email ("The SEC asks every client to identify itself; this is sent only to sec.gov"), then write `{ "providers": { "sec-edgar": { "contact": "<name> <email>" } } }` into `<home>/mosaic.config.json` with your file tools (merge with what is there) and run the check again. If they would rather not, go on: the pack will show filings as missing.
+- **SEC contact FIX**: a macro question does not need it, so go on. For a ticker or portfolio council, ask once, as one plain question in chat with no list of options to pick from: "The SEC asks every app that pulls company filings to identify itself. What name and email should Mosaic use? It goes only to sec.gov. Or say skip." Accept the answer in any form, write `{ "providers": { "sec-edgar": { "contact": "<name> <email>" } } }` into `<home>/mosaic.config.json` with your file tools (merge with what is there), say "Saved." in one line, and run the check again. Never offer the check's terminal `setup` step to the user. If they skip, go on: the pack will show filings as missing.
 - **Ready**: say nothing about the check and go straight to intake.
 
 Run the check again only when the user says they fixed something.
