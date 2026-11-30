@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FIXTURES } from './helpers/fake-fetch.mjs';
-import { checkSession, norm } from '../../scripts/lib/citations.mjs';
+import { checkSession, checkQuotedValue, norm } from '../../scripts/lib/citations.mjs';
 import { loadRoster, seatResolver } from '../../scripts/lib/roster.mjs';
 
 const roster = loadRoster(path.join(FIXTURES, 'roster.json'));
@@ -114,6 +114,58 @@ describe('failures', () => {
     const r = run(dir);
     assert.equal(r.ok, true);
     assert.equal(r.warnings.filter((w) => w.type === 'uncited_number').length, 1);
+  });
+});
+
+describe('quoted values must match the fact they cite', () => {
+  test('the clean session quotes its facts correctly, and the check ran', () => {
+    const r = run(SESSION);
+    assert.ok(r.stats.valuesChecked >= 3, `values checked: ${r.stats.valuesChecked}`);
+    assert.equal(r.stats.valueMismatches, 0);
+  });
+
+  test('a date one day off fails (the AVGO verdict said around 2026-12-09 for a 2026-12-10 fact)', () => {
+    const dir = copySession();
+    // F008 (next report expected) is 2027-01-27 in the fixture pack.
+    const v = JSON.parse(fs.readFileSync(path.join(dir, 'verdict.json'), 'utf8'));
+    v.recheck.triggers = ['Next 10-Q, expected around 2027-01-26 [F008]'];
+    fs.writeFileSync(path.join(dir, 'verdict.json'), JSON.stringify(v));
+    fs.appendFileSync(path.join(dir, 'verdict.md'), '\nThe next report lands on 26 January 2027 [F008].\n');
+    const r = run(dir);
+    assert.equal(r.ok, false);
+    const bad = r.errors.filter((e) => e.type === 'value_mismatch');
+    assert.equal(bad.length, 2);
+    assert.ok(bad.some((e) => e.file === 'verdict.json' && e.quote === '2027-01-26' && /F008 is 2027-01-27/.test(e.detail)));
+    assert.ok(bad.some((e) => e.file === 'verdict.md' && e.quote === '26 January 2027'));
+  });
+
+  test('a number outside the precision it is written to fails; rounding and hedges pass', () => {
+    const dir = copySession();
+    // F007 gross margin 0.677, F002 ROIC 0.297, F001 price 517.99.
+    fs.appendFileSync(path.join(dir, 'verdict.md'), '\nGross margin is 72% [F007]. Price is $517.99 [F001]. Gross margin of 67.7% [F007]. ROIC about 30% [F002].\n');
+    const r = run(dir);
+    const bad = r.errors.filter((e) => e.type === 'value_mismatch');
+    assert.equal(bad.length, 1, JSON.stringify(bad));
+    assert.equal(bad[0].quote, '72%');
+    assert.match(bad[0].detail, /F007 \(Gross margin\) is 67\.7%/);
+  });
+
+  test('thresholds, parameters and periods next to a fact id are not read as its value', () => {
+    for (const [text, f] of [
+      ['Kill it if gross margin falls below 65% ', { id: 'F007', value: 0.677, unit: 'ratio', label: 'Gross margin' }],
+      ['Implied FCF growth at 9% ', { id: 'F108', value: 0.21, unit: 'ratio', label: 'Implied growth at a 9% discount rate' }],
+      ['Re-check before 2027-01-29 ', { id: 'F008', value: '2027-01-27', unit: 'date', label: 'Next report' }],
+      ['Revenue in 2025 ', { id: 'F010', value: 3.3e11, unit: 'USD', label: 'Revenue' }],
+      ['Weighted 25/50/25 ', { id: 'F104', value: 182.7, unit: 'USD/share', label: 'DCF bear' }],
+    ]) assert.equal(checkQuotedValue(text, [f]), null, text);
+  });
+
+  test('side-by-side brackets are one citation', () => {
+    const facts = [{ id: 'F104', value: 182.73, unit: 'USD/share', label: 'DCF bear' }, { id: 'F105', value: 316.9, unit: 'USD/share', label: 'DCF base' }];
+    assert.equal(checkQuotedValue('bear 182.73 ', facts).ok, true);
+    const dir = copySession();
+    fs.appendFileSync(path.join(dir, 'verdict.md'), '\nReturns on capital of 29.7% [F001] [F002].\n');
+    assert.equal(run(dir).errors.filter((e) => e.type === 'value_mismatch').length, 0);
   });
 });
 

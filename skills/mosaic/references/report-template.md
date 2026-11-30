@@ -2,7 +2,7 @@
 
 Adapted from Roast Room's report template (MIT, Copyright (c) 2026 AI Automation Society; see NOTICE).
 
-Plain English. No em dashes. No filler, no tee-ups, no hype. Seat quotes keep their own voice. Every number carries its fact id. After writing `verdict.md`, run `check-citations.mjs` on the session again: it checks the verdict too, and every quote or fact id it fails comes out before `verdict.json` is written.
+Plain English. No em dashes. No filler, no tee-ups, no hype. Seat quotes keep their own voice. Every number carries its fact id. After writing `verdict.md`, run `check-citations.mjs` on the session again: it checks the verdict too, including that a date or number written right before a fact id matches the fact (write the fact's own date, not a day either side), and every quote, fact id or value it fails is fixed or comes out before `verdict.json` is written.
 
 **Attribute, never instruct.** The call says what the council would do ("The council would start small now and add only when..."), never what the investor should do ("Start small now..."). The same goes for every line in "What to do next". Under about 1,100 words; the round files hold the detail. Copy numbers from `scores.json`; do not recompute.
 
@@ -49,7 +49,7 @@ Math: [the option math lines from scores.json]
 
 ## Pre-mortem
 
-1. [It is twelve months from now and this went badly because...]
+1. [It is twelve months from now and this went badly because...] (twelve months is `premortem.months` in `scripts/scoring.config.json`; the Room dates its pre-mortem from the same number)
 2. ...
 3. ...
 
