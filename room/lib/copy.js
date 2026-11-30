@@ -27,6 +27,21 @@ export function monthYear(v, plusYears = 0) {
   return p ? `${MONTHS[p.m - 1]} ${p.y + plusYears}` : '';
 }
 
+/** "November 2027" for a date plus whole months. */
+export function monthYearAfter(v, plusMonths = 0) {
+  const p = ymd(v);
+  if (!p) return '';
+  const k = p.y * 12 + (p.m - 1) + plusMonths;
+  return `${MONTHS[k % 12]} ${Math.floor(k / 12)}`;
+}
+
+/** 12 -> "twelve months", 24 -> "two years", 18 -> "eighteen months". */
+export function monthsWord(n) {
+  if (n % 12 === 0 && n >= 24) return `${word(n / 12)} years`;
+  const w = n < WORDS.length ? WORDS[n] : { 18: 'eighteen' }[n] || String(n);
+  return `${w} ${n === 1 ? 'month' : 'months'}`;
+}
+
 /** Whole days from date a to date b (both YYYY-MM-DD). */
 export function daysBetween(a, b) {
   const pa = ymd(a), pb = ymd(b);
@@ -153,6 +168,9 @@ const PROVIDERS = {
   finnhub: 'Market data from Finnhub',
   fmp: 'Market data from Financial Modeling Prep',
   massive: 'Market data from Massive',
+  nasdaq: 'Estimates, holders and short interest from Nasdaq.com (unofficial)',
+  'news-rss': 'Headlines from Yahoo Finance and Google News (unofficial)',
+  'fred-csv': 'Economic data from the St. Louis Fed website',
   mosaic: 'Figures Mosaic worked out from the data',
 };
 export const providerName = (id) => PROVIDERS[id] || capFirst(String(id || 'Another source'));
@@ -160,7 +178,7 @@ export const providerName = (id) => PROVIDERS[id] || capFirst(String(id || 'Anot
 const CAPABILITIES = {
   profile: 'company profile', quote: 'share price', priceHistory: 'price history', financials: 'company financials',
   insiderTrades: 'insider trades', holdings: 'big holders', news: 'news', estimates: 'analyst estimates',
-  benchmark: 'market benchmark', macro: 'economic data', ratios: 'ratios',
+  benchmark: 'market benchmark', macro: 'economic data', ratios: 'ratios', shortInterest: 'short interest',
 };
 export const capabilityName = (c) => CAPABILITIES[String(c).split(':')[0]] || String(c).split(':')[0];
 

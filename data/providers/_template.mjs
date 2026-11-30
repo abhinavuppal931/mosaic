@@ -48,4 +48,5 @@ export default {
   // async getMacroSeries(seriesId, opts, ctx)    -> { id, title, units, obs: [{date, value}] }
   // async getNews(symbol, {limit}, ctx)          -> [{ time, title, source, url }]
   // async getEstimates(symbol, opts, ctx)        -> { epsNextFY, revNextFY, ... }
+  // async getShortInterest(symbol, opts, ctx)    -> { settlementDate, shares, daysToCover }
 };

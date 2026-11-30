@@ -1,0 +1,120 @@
+{
+ "data": {
+  "symbol": "msft",
+  "quarterlyForecast": {
+   "asOf": null,
+   "headers": {
+    "fiscalEnd": "Fiscal Quarter End",
+    "consensusEPSForecast": "Consensus EPS* Forecast",
+    "highEPSForecast": "High EPS* Forecast",
+    "lowEPSForecast": "Low EPS* Forecast",
+    "noOfEstimates": "Number of Estimates",
+    "up": "Over the Last 4 Weeks Number of Revisions - Up",
+    "down": "Over the Last 4 Weeks Number of Revisions - Down"
+   },
+   "rows": [
+    {
+     "fiscalEnd": "Dec 2026",
+     "consensusEPSForecast": 4.37,
+     "highEPSForecast": 4.47,
+     "lowEPSForecast": 4.33,
+     "noOfEstimates": 14,
+     "up": 7,
+     "down": 4
+    },
+    {
+     "fiscalEnd": "Mar 2027",
+     "consensusEPSForecast": 4.43,
+     "highEPSForecast": 4.53,
+     "lowEPSForecast": 4.27,
+     "noOfEstimates": 13,
+     "up": 10,
+     "down": 1
+    },
+    {
+     "fiscalEnd": "Jun 2027",
+     "consensusEPSForecast": 4.69,
+     "highEPSForecast": 4.93,
+     "lowEPSForecast": 4.4,
+     "noOfEstimates": 12,
+     "up": 8,
+     "down": 0
+    },
+    {
+     "fiscalEnd": "Sep 2027",
+     "consensusEPSForecast": 5.13,
+     "highEPSForecast": 5.39,
+     "lowEPSForecast": 4.8,
+     "noOfEstimates": 11,
+     "up": 9,
+     "down": 0
+    },
+    {
+     "fiscalEnd": "Dec 2027",
+     "consensusEPSForecast": 5.27,
+     "highEPSForecast": 5.45,
+     "lowEPSForecast": 5.02,
+     "noOfEstimates": 11,
+     "up": 7,
+     "down": 0
+    }
+   ]
+  },
+  "yearlyForecast": {
+   "asOf": null,
+   "headers": {
+    "fiscalEnd": "Fiscal Year End",
+    "consensusEPSForecast": "Consensus EPS* Forecast",
+    "highEPSForecast": "High EPS* Forecast",
+    "lowEPSForecast": "Low EPS* Forecast",
+    "noOfEstimates": "Number of Estimates",
+    "up": "Over the Last 4 Weeks Number of Revisions - Up",
+    "down": "Over the Last 4 Weeks Number of Revisions - Down"
+   },
+   "rows": [
+    {
+     "fiscalEnd": "Jun 2027",
+     "consensusEPSForecast": 17.92,
+     "highEPSForecast": 18.16,
+     "lowEPSForecast": 17.75,
+     "noOfEstimates": 10,
+     "up": 8,
+     "down": 0
+    },
+    {
+     "fiscalEnd": "Jun 2028",
+     "consensusEPSForecast": 21.43,
+     "highEPSForecast": 22.14,
+     "lowEPSForecast": 19.8,
+     "noOfEstimates": 17,
+     "up": 14,
+     "down": 2
+    },
+    {
+     "fiscalEnd": "Jun 2029",
+     "consensusEPSForecast": 26.34,
+     "highEPSForecast": 27.84,
+     "lowEPSForecast": 25.27,
+     "noOfEstimates": 8,
+     "up": 6,
+     "down": 0
+    },
+    {
+     "fiscalEnd": "Jun 2030",
+     "consensusEPSForecast": 31.05,
+     "highEPSForecast": 34.14,
+     "lowEPSForecast": 29.88,
+     "noOfEstimates": 5,
+     "up": 2,
+     "down": 0
+    }
+   ]
+  }
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}

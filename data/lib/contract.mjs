@@ -9,7 +9,7 @@
 
 export const CAPABILITIES = Object.freeze([
   'profile', 'quote', 'priceHistory', 'financials', 'ratios', 'insiderTrades',
-  'holdings', 'macroSeries', 'news', 'estimates',
+  'holdings', 'macroSeries', 'news', 'estimates', 'shortInterest',
 ]);
 
 /** Adapter method name for each capability. */
@@ -24,6 +24,7 @@ export const METHOD = Object.freeze({
   macroSeries: 'getMacroSeries',
   news: 'getNews',
   estimates: 'getEstimates',
+  shortInterest: 'getShortInterest',
 });
 
 export const STATUSES = Object.freeze(['ok', 'stale', 'fallback', 'missing', 'error']);
@@ -100,6 +101,7 @@ export const SHAPES = {
   macroSeries: (d) => (d?.id && Array.isArray(d.obs) && d.obs.every((o) => o.date && typeof o.value === 'number') ? [] : ['{id, obs:[{date, value}]} expected']),
   news: (d) => (Array.isArray(d) && d.every((n) => n.title && n.time) ? [] : ['array of {time, title} expected']),
   estimates: (d) => (d && typeof d === 'object' ? [] : ['estimates object expected']),
+  shortInterest: (d) => need(d, ['settlementDate', 'shares']).concat(num(d, 'shares')),
 };
 
 function need(d, keys) {

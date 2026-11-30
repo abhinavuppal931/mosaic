@@ -44,6 +44,15 @@ export function chartPoints(r) {
   return [...byDay.values()];
 }
 
+/** Stock splits in a chart result, oldest first: [{ date, ratio }] where ratio = new shares per old share. */
+export function chartSplits(r) {
+  const offset = (r.meta?.gmtoffset || 0) * 1000;
+  return Object.values(r.events?.splits || {})
+    .map((s) => ({ date: isoDate(s.date * 1000 + offset), ratio: Number(s.numerator) / Number(s.denominator), label: s.splitRatio || `${s.numerator}:${s.denominator}` }))
+    .filter((s) => Number.isFinite(s.ratio) && s.ratio > 0 && s.ratio !== 1)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export default {
   id: 'yahoo',
   name: 'Yahoo Finance chart (best effort)',
@@ -61,6 +70,7 @@ export default {
     return result(
       {
         symbol: m.symbol,
+        name: m.longName || m.shortName || null,
         price: m.regularMarketPrice,
         currency: m.currency,
         previousClose: prev,
@@ -81,8 +91,8 @@ export default {
     const points = chartPoints(r);
     if (!points.length) return result(null, { source: 'yahoo' });
     return result(
-      { symbol: r.meta.symbol, currency: r.meta.currency, interval: '1d', points },
-      { source: 'yahoo', asOf: points[points.length - 1].t, note: 'unofficial endpoint, best effort; adjC is split and dividend adjusted' },
+      { symbol: r.meta.symbol, currency: r.meta.currency, interval: '1d', points, splits: chartSplits(r) },
+      { source: 'yahoo', asOf: points[points.length - 1].t, note: 'unofficial endpoint, best effort; c is split adjusted, adjC is split and dividend adjusted' },
     );
   },
 };

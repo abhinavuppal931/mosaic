@@ -11,8 +11,11 @@ import fred from './fred.mjs';
 import fmp from './fmp.mjs';
 import massive from './massive.mjs';
 import finnhub from './finnhub.mjs';
+import nasdaq from './nasdaq.mjs';
+import newsRss from './news-rss.mjs';
+import fredCsv from './fred-csv.mjs';
 
-export const BUILT_IN = Object.freeze([secEdgar, yahoo, treasury, bls, nyfed, fred, fmp, massive, finnhub]);
+export const BUILT_IN = Object.freeze([secEdgar, yahoo, treasury, bls, nyfed, fred, fmp, massive, finnhub, nasdaq, newsRss, fredCsv]);
 
 /**
  * Load every adapter. Custom entries: { id, module } where module is resolved from `baseDir`

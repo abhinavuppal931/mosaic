@@ -22,10 +22,14 @@ export async function fetchTickerData(router, symbol, config) {
     financials: await get('financials', symbol, { limit: years }),
     insiders: await get('insiderTrades', symbol, { lookbackDays: p.insiderLookbackDays ?? 365, maxFilings: p.insiderMaxFilings ?? 40 }),
     holdings: await get('holdings', symbol),
-    news: await get('news', symbol, { limit: 10 }),
+    news: null,
     estimates: await get('estimates', symbol),
+    shortInterest: await get('shortInterest', symbol),
     macro: {},
   };
+  // The company name sharpens keyless news searches; keyed news providers ignore it.
+  const name = out.profile.data?.name || out.quote.data?.name;
+  out.news = await get('news', symbol, { limit: 10, ...(name ? { name } : {}) });
   for (const id of p.macroForTicker || []) out.macro[id] = await get('macroSeries', id, { years: 2 });
   return out;
 }
@@ -158,6 +162,8 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
   const nYears = fy.length;
   const span = nYears ? `${fy[0].fiscalYear} to ${fy[nYears - 1].fiscalYear}` : undefined;
   const hist = (o) => der({ ...o, period: o.period || span, inputs: [annualRef], asOf: L?.periodEnd });
+  // The fiscal years a last-n-years fact compares: "2020 to 2025" for n = 5, not the whole span.
+  const win = (n) => (n >= 1 && nYears > n ? `${fy[nYears - 1 - n].fiscalYear} to ${fy[nYears - 1].fiscalYear}` : undefined);
   const enough = (xs, n) => xs.filter(isNum).length >= n;
 
   hist({ key: 'fiscal_years_available', label: 'Fiscal years of financials in the pack', value: nYears || null, unit: 'count', formula: 'count(annual periods)' });
@@ -178,12 +184,14 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
   const fcfHist = fy.map((p) => p.cashflow.freeCashFlow);
   const n5 = Math.min(5, nYears - 1);
   const nAll = nYears - 1;
-  hist({ key: 'revenue_cagr_5y', label: `Revenue CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(rev, n5) : null, unit: 'ratio', formula: `(revenue_latest / revenue_${n5}y_ago)^(1/${n5}) - 1` });
+  const w5 = win(n5);
+  const splitNote = F.data?.splitAdjusted ? `Split adjusted: share counts and per-share figures filed before ${(F.data.splits || []).map((x) => `the ${x.date} ${x.label || `${x.ratio}-for-1`} split`).join(' and ')} are restated to today's share basis.` : undefined;
+  hist({ period: w5, key: 'revenue_cagr_5y', label: `Revenue CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(rev, n5) : null, unit: 'ratio', formula: `(revenue_latest / revenue_${n5}y_ago)^(1/${n5}) - 1` });
   hist({ key: 'revenue_cagr_10y', label: `Revenue CAGR, last ${nAll} fiscal years`, value: nAll >= 6 ? cagrN(rev, nAll) : null, unit: 'ratio', formula: `(revenue_latest / revenue_${nAll}y_ago)^(1/${nAll}) - 1` });
-  hist({ key: 'eps_cagr_5y', label: `Diluted EPS CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(eps, n5) : null, unit: 'ratio', formula: `(eps_latest / eps_${n5}y_ago)^(1/${n5}) - 1; null if either is not positive` });
-  hist({ key: 'fcf_cagr_5y', label: `Free cash flow CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(fcfHist, n5) : null, unit: 'ratio', formula: `(fcf_latest / fcf_${n5}y_ago)^(1/${n5}) - 1; null if either is not positive` });
-  hist({ key: 'bvps_cagr', label: `Book value per share CAGR, last ${nAll} fiscal years`, value: nAll >= 3 ? cagrN(bvps, nAll) : null, unit: 'ratio', formula: 'CAGR of equity / diluted shares' });
-  hist({ key: 'diluted_shares_change_5y', label: `Diluted share count change, last ${n5} fiscal years`, value: n5 >= 3 && isNum(dil[dil.length - 1 - n5]) && isNum(dil[dil.length - 1]) ? dil[dil.length - 1] / dil[dil.length - 1 - n5] - 1 : null, unit: 'ratio', formula: `diluted_shares_latest / diluted_shares_${n5}y_ago - 1 (negative means buybacks shrank the count)` });
+  hist({ period: w5, key: 'eps_cagr_5y', label: `Diluted EPS CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(eps, n5) : null, unit: 'ratio', formula: `(eps_latest / eps_${n5}y_ago)^(1/${n5}) - 1; null if either is not positive`, note: splitNote });
+  hist({ period: w5, key: 'fcf_cagr_5y', label: `Free cash flow CAGR, last ${n5} fiscal years`, value: n5 >= 3 ? cagrN(fcfHist, n5) : null, unit: 'ratio', formula: `(fcf_latest / fcf_${n5}y_ago)^(1/${n5}) - 1; null if either is not positive` });
+  hist({ key: 'bvps_cagr', label: `Book value per share CAGR, last ${nAll} fiscal years`, value: nAll >= 3 ? cagrN(bvps, nAll) : null, unit: 'ratio', formula: 'CAGR of equity / diluted shares', note: splitNote });
+  hist({ period: w5, key: 'diluted_shares_change_5y', label: `Diluted share count change, last ${n5} fiscal years`, value: n5 >= 3 && isNum(dil[dil.length - 1 - n5]) && isNum(dil[dil.length - 1]) ? dil[dil.length - 1] / dil[dil.length - 1 - n5] - 1 : null, unit: 'ratio', formula: `diluted_shares_latest / diluted_shares_${n5}y_ago - 1 (negative means buybacks shrank the count)`, note: splitNote });
   const yoy = (arr, back = 0) => {
     const i = arr.length - 1 - back;
     return i >= 1 && isNum(arr[i]) && isNum(arr[i - 1]) && arr[i - 1] > 0 ? arr[i] / arr[i - 1] - 1 : null;
@@ -199,12 +207,12 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
   hist({ period: yoyPeriod, key: 'receivables_vs_revenue_growth', label: 'Receivables growth minus revenue growth, latest fiscal year', value: isNum(yoy(recv)) && isNum(rg) ? yoy(recv) - rg : null, unit: 'ratio', formula: 'receivables_growth(latest FY) - revenue_growth(latest FY)' });
   hist({ period: yoyPeriod, key: 'inventory_vs_revenue_growth', label: 'Inventory growth minus revenue growth, latest fiscal year', value: isNum(yoy(inv)) && isNum(rg) ? yoy(inv) - rg : null, unit: 'ratio', formula: 'inventory_growth(latest FY) - revenue_growth(latest FY)' });
   const fcfConvHist = fy.map((p) => M.posRatio(p.cashflow.freeCashFlow, p.income.netIncome)).slice(-5);
-  hist({ key: 'fcf_conversion_avg_5y', label: 'FCF / net income, average of last 5 fiscal years', value: enough(fcfConvHist, 3) ? M.mean(fcfConvHist) : null, unit: 'x', formula: 'mean(free_cash_flow / net_income), last 5 FY' });
+  hist({ period: win(Math.min(4, nYears - 1)), key: 'fcf_conversion_avg_5y', label: 'FCF / net income, average of last 5 fiscal years', value: enough(fcfConvHist, 3) ? M.mean(fcfConvHist) : null, unit: 'x', formula: 'mean(free_cash_flow / net_income), last 5 FY' });
   // Sales to capital (Damodaran): revenue added per dollar of invested capital added.
   const ic = fy.map((p) => (isNum(p.balance.equity) && isNum(p.balance.totalDebt) ? p.balance.equity + p.balance.totalDebt - ((p.balance.cash ?? 0) + (p.balance.shortTermInvestments ?? 0)) : null));
   const dRev = n5 >= 3 && isNum(rev[rev.length - 1 - n5]) ? rev[rev.length - 1] - rev[rev.length - 1 - n5] : null;
   const dIc = n5 >= 3 && isNum(ic[ic.length - 1 - n5]) && isNum(ic[ic.length - 1]) ? ic[ic.length - 1] - ic[ic.length - 1 - n5] : null;
-  hist({ key: 'sales_to_capital_5y', label: `Sales to capital, last ${n5} fiscal years (revenue added / invested capital added)`, value: M.posRatio(dRev, dIc), unit: 'x', formula: 'delta revenue / delta (equity + debt - cash)' });
+  hist({ period: w5, key: 'sales_to_capital_5y', label: `Sales to capital, last ${n5} fiscal years (revenue added / invested capital added)`, value: M.posRatio(dRev, dIc), unit: 'x', formula: 'delta revenue / delta (equity + debt - cash)' });
 
   // ---------------------------------------------------------------- price history
   const H = raw.history;
@@ -252,8 +260,8 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
     return M.posRatio(close, p.income.epsDiluted);
   });
   const peNow = fb.value('pe');
-  der({ key: 'pe_percentile_own_history', label: 'Today\'s P/E against P/E at each past fiscal year end (0 = cheapest, 1 = richest)', value: peHist.filter(isNum).length >= 5 && isNum(peNow) ? M.percentileRank(peHist, peNow) : null, unit: 'ratio', formula: 'share of fiscal-year-end P/Es (close on FY end / FY diluted EPS) at or below today\'s P/E', inputs: [fb.id('pe'), annualRef, histRef] });
-  der({ key: 'pe_median_own_history', label: 'Median P/E at past fiscal year ends', value: peHist.filter(isNum).length >= 5 ? M.median(peHist) : null, unit: 'x', formula: 'median(close on FY end / FY diluted EPS)', inputs: [annualRef, histRef], asOf: L?.periodEnd });
+  der({ key: 'pe_percentile_own_history', label: 'Today\'s P/E against P/E at each past fiscal year end (0 = cheapest, 1 = richest)', value: peHist.filter(isNum).length >= 5 && isNum(peNow) ? M.percentileRank(peHist, peNow) : null, unit: 'ratio', formula: 'share of fiscal-year-end P/Es (close on FY end / FY diluted EPS) at or below today\'s P/E', inputs: [fb.id('pe'), annualRef, histRef], note: splitNote });
+  der({ key: 'pe_median_own_history', label: 'Median P/E at past fiscal year ends', value: peHist.filter(isNum).length >= 5 ? M.median(peHist) : null, unit: 'x', formula: 'median(close on FY end / FY diluted EPS)', inputs: [annualRef, histRef], asOf: L?.periodEnd, note: splitNote });
 
   // ---------------------------------------------------------------- growth style and valuation
   const epsC = fb.value('eps_cagr_5y');
@@ -297,16 +305,31 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
   add({ key: 'insider_open_market_sell_value', label: 'Insider open-market sales (value)', value: iv(sum(sells)), unit: 'USD', period: iPeriod, meta: insiderMeta });
   der({ key: 'insider_net_value', label: 'Insider net open-market buying (buys minus sells)', value: I.data === null ? null : sum(buys) - sum(sells), unit: 'USD', period: iPeriod, formula: 'sum(purchase value) - sum(sale value); grants, exercises and tax withholding excluded', inputs: [fb.id('insider_open_market_buy_value'), fb.id('insider_open_market_sell_value')] });
 
-  // ---------------------------------------------------------------- data a free stack does not have
-  add({ key: 'short_interest', label: 'Short interest (% of float)', value: null, unit: 'ratio', meta: { status: 'missing', note: 'no configured provider supplies short interest' } });
+  // ---------------------------------------------------------------- short interest and holders
+  const SI = raw.shortInterest || { data: null, meta: { status: 'missing', note: 'no configured provider supplies short interest' } };
+  const siPeriod = SI.data?.settlementDate ? `settlement ${SI.data.settlementDate}` : undefined;
+  const siSharesId = add({ key: 'short_interest_shares', label: 'Short interest (shares sold short)', value: SI.data?.shares ?? null, unit: 'shares', period: siPeriod, meta: SI.meta });
+  der({ key: 'short_interest', label: 'Short interest (% of shares outstanding)', value: M.ratio(SI.data?.shares ?? null, shares), unit: 'ratio', period: siPeriod, formula: 'short_interest_shares / shares_outstanding (shares outstanding, not float: no free source gives the float)', inputs: [siSharesId, sharesId] });
+  add({ key: 'short_days_to_cover', label: 'Short interest, days to cover (shares short / average daily volume)', value: SI.data?.daysToCover ?? null, unit: 'number', period: siPeriod, meta: SI.meta, dp: 2 });
   const hd = raw.holdings;
-  add({ key: 'institutional_holders', label: 'Top institutional holders', value: hd.data?.holdings?.length ? hd.data.holdings.slice(0, 5).map((h) => h.name).join('; ') : null, unit: 'text', meta: hd.meta });
+  const hdPeriod = hd.data?.asOf ? `13F filings to ${hd.data.asOf}` : undefined;
+  add({ key: 'institutional_holders', label: 'Top institutional holders', value: hd.data?.holdings?.length ? hd.data.holdings.slice(0, 5).map((h) => h.name).join('; ') : null, unit: 'text', period: hdPeriod, meta: hd.meta });
+  add({ key: 'institutional_ownership', label: 'Institutional ownership (% of shares outstanding)', value: hd.data?.institutionalOwnership ?? null, unit: 'ratio', period: hdPeriod, meta: hd.meta });
 
   // ---------------------------------------------------------------- estimates and next report
   const E = raw.estimates;
-  add({ key: 'eps_estimate_next_fy', label: 'Consensus EPS, next fiscal year', value: E.data?.epsNextFY ?? null, unit: 'USD/share', period: E.data?.fiscalPeriodEnd, meta: E.meta });
-  add({ key: 'revenue_estimate_next_fy', label: 'Consensus revenue, next fiscal year', value: E.data?.revNextFY ?? null, unit: 'USD', period: E.data?.fiscalPeriodEnd, meta: E.meta });
+  const fyPeriod = E.data?.fiscalYearLabel || E.data?.fiscalPeriodEnd;
+  const eMetaFor = (v) => (v === null || v === undefined ? { ...E.meta, status: E.data ? 'missing' : E.meta.status, note: E.data ? `${E.meta.source || 'the estimates provider'} does not supply this` : E.meta.note } : E.meta);
+  add({ key: 'eps_estimate_next_fy', label: 'Consensus EPS, next fiscal year', value: E.data?.epsNextFY ?? null, unit: 'USD/share', period: fyPeriod, meta: eMetaFor(E.data?.epsNextFY) });
+  add({ key: 'revenue_estimate_next_fy', label: 'Consensus revenue, next fiscal year', value: E.data?.revNextFY ?? null, unit: 'USD', period: fyPeriod, meta: eMetaFor(E.data?.revNextFY) });
   der({ key: 'forward_pe', label: 'Price / next fiscal year consensus EPS', value: M.posRatio(price, fb.value('eps_estimate_next_fy')), unit: 'x', formula: 'price / eps_estimate_next_fy', inputs: [priceId, fb.id('eps_estimate_next_fy')] });
+  add({ key: 'eps_estimate_next_quarter', label: 'Consensus EPS, next quarter to be reported', value: E.data?.epsNextQ ?? null, unit: 'USD/share', period: E.data?.nextQuarterLabel || (E.data?.quarter && E.data?.year ? `Q${E.data.quarter} ${E.data.year}` : undefined), meta: eMetaFor(E.data?.epsNextQ) });
+  const ptNote = 'What analysts publish, not a Mosaic estimate.';
+  add({ key: 'price_target_mean', label: 'Analyst price target, consensus mean', value: E.data?.priceTargetMean ?? null, unit: 'USD/share', meta: eMetaFor(E.data?.priceTargetMean), note: E.data?.priceTargetMean ? ptNote : undefined });
+  add({ key: 'price_target_low', label: 'Analyst price target, lowest', value: E.data?.priceTargetLow ?? null, unit: 'USD/share', meta: eMetaFor(E.data?.priceTargetLow) });
+  add({ key: 'price_target_high', label: 'Analyst price target, highest', value: E.data?.priceTargetHigh ?? null, unit: 'USD/share', meta: eMetaFor(E.data?.priceTargetHigh) });
+  const rt = E.data?.ratings;
+  add({ key: 'analyst_ratings', label: 'Analyst ratings (buy, hold, sell)', value: rt ? `${rt.buy} buy, ${rt.hold} hold, ${rt.sell} sell` : null, unit: 'text', meta: eMetaFor(rt ? 1 : null) });
   const filings = prof.data?.periodicFilings || [];
   const lastFiled = filings[0]?.filed || null;
   add({ key: 'last_report_filed', label: 'Last 10-K or 10-Q filed', value: lastFiled, unit: 'date', period: filings[0] ? `${filings[0].form} for period ${filings[0].reportDate}` : undefined, meta: pm });
@@ -324,8 +347,10 @@ export function tickerFacts(fb, raw, { symbol, config, series }) {
   if (!L) warnings.push('No annual financials: every fundamentals-based seat is limited to price and macro evidence.');
   if (L && !ttm) warnings.push('No trailing-twelve-month figures: flow items use the latest fiscal year.');
   if (!pts.length) warnings.push('No price history: drawdown, volatility and momentum facts are missing.');
-  if (raw.news.data === null) warnings.push('No news in the pack (needs a keyed provider such as Finnhub or FMP).');
+  if (raw.news.data === null) warnings.push(`No news in the pack (${raw.news.meta.note || raw.news.meta.status}).`);
   if (E.data === null) warnings.push('No analyst estimates: valuation rests on reported history only.');
+  if (F.data?.splitAdjusted) warnings.push(splitNote);
+  if (F.data?.ttmEpsDropped) warnings.push('A stock split fell inside the trailing twelve months, so diluted EPS uses the latest fiscal year (split adjusted) instead of TTM.');
   if (isNum(fcf) && fcf <= 0) warnings.push('Free cash flow is not positive: the DCF range and the implied-growth reverse DCF cannot be computed.');
   return warnings;
 }

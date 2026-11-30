@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { createFactBook, hashFacts } from '../lib/facts.mjs';
 import { isNum, round } from '../lib/metrics.mjs';
 import { isoDate } from '../lib/contract.mjs';
+import { splitAdjust } from '../lib/splits.mjs';
 import { fetchTickerData, tickerFacts } from './ticker.mjs';
 import { fetchMacroData, addMacroFacts, macroSeriesBlock } from './macro.mjs';
 import { fetchPortfolioData, portfolioFacts } from './portfolio.mjs';
@@ -35,7 +36,10 @@ export function assemblePack({ kind, raw, config, series, symbol, holdings, now 
   const fb = createFactBook();
   let warnings = [];
   let extra = {};
-  if (kind === 'ticker') warnings = tickerFacts(fb, raw, { symbol, config, series });
+  if (kind === 'ticker') {
+    raw = withSplitAdjustedFinancials(raw);
+    warnings = tickerFacts(fb, raw, { symbol, config, series });
+  }
   else if (kind === 'macro') addMacroFacts(fb, raw.macro, { series, ids: config.pack?.macroForMacro || [] });
   else {
     const r = portfolioFacts(fb, raw, { config });
@@ -77,6 +81,19 @@ export function assemblePack({ kind, raw, config, series, symbol, holdings, now 
   return pack;
 }
 
+/**
+ * Put share counts and per-share figures from the filings on today's share basis, using the
+ * split events that came with the price history (see data/lib/splits.mjs).
+ */
+export function withSplitAdjustedFinancials(raw) {
+  const splits = raw.history?.data?.splits || [];
+  const fin = raw.financials?.data;
+  if (!splits.length || !fin?.periods?.length) return raw;
+  const adj = splitAdjust(fin, splits);
+  if (!adj.adjusted.length && !adj.ttmEpsDropped) return raw;
+  return { ...raw, financials: { ...raw.financials, data: { ...fin, periods: adj.periods, ttm: adj.ttm, splits, splitAdjusted: adj.adjusted.length > 0, ttmEpsDropped: adj.ttmEpsDropped } } };
+}
+
 function coverageOf(kind, raw) {
   const byCapability = {};
   const providers = [];
@@ -94,6 +111,7 @@ function coverageOf(kind, raw) {
     note('holdings', raw.holdings);
     note('news', raw.news);
     note('estimates', raw.estimates);
+    if (raw.shortInterest) note('shortInterest', raw.shortInterest);
     if (raw.benchmark) note('benchmark', raw.benchmark);
   }
   if (kind === 'portfolio') {
@@ -181,13 +199,13 @@ function seriesBlock(kind, raw) {
       else weekly[weekly.length - 1] = [p.t, p.c, p.adjC];
       lastWeek = wk;
     }
-    out.price = { source: raw.history.meta.source, asOf: raw.history.meta.asOf, status: raw.history.meta.status, columns: ['date', 'close', 'adjClose'], points: weekly };
+    out.price = { source: raw.history.meta.source, asOf: raw.history.meta.asOf, status: raw.history.meta.status, columns: ['date', 'close', 'adjClose'], points: weekly, ...(raw.history.data?.splits?.length ? { splits: raw.history.data.splits } : {}) };
     const periods = raw.financials.data?.periods || [];
     out.annual = {
       source: raw.financials.meta.source,
       status: raw.financials.meta.status,
       url: raw.financials.data?.url,
-      periods: periods.map((p) => ({ periodEnd: p.periodEnd, fiscalYear: p.fiscalYear, form: p.form, filed: p.filed, accession: p.accession, income: p.income, balance: p.balance, cashflow: p.cashflow })),
+      periods: periods.map((p) => ({ periodEnd: p.periodEnd, fiscalYear: p.fiscalYear, form: p.form, filed: p.filed, accession: p.accession, income: p.income, balance: p.balance, cashflow: p.cashflow, ...(p.splitAdjusted ? { splitAdjusted: p.splitAdjusted } : {}) })),
       ttm: raw.financials.data?.ttm || null,
     };
   }

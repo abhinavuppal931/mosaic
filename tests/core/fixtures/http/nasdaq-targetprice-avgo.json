@@ -1,0 +1,61 @@
+{
+ "data": {
+  "symbol": "avgo",
+  "consensusOverview": {
+   "lowPriceTarget": 358.2,
+   "highPriceTarget": 567.0,
+   "priceTarget": 460.07,
+   "buy": 27,
+   "sell": 0,
+   "hold": 2
+  },
+  "historicalConsensus": [
+   {
+    "z": {
+     "buy": 26,
+     "hold": 3,
+     "sell": 0,
+     "date": "09/01/2026",
+     "consensus": "Buy",
+     "latest": null
+    },
+    "x": 1788220800,
+    "y": 332.71
+   },
+   {
+    "z": {
+     "buy": 27,
+     "hold": 3,
+     "sell": 0,
+     "date": "10/01/2026",
+     "consensus": "Buy",
+     "latest": null
+    },
+    "x": 1790812800,
+    "y": 309.28
+   },
+   {
+    "z": {
+     "buy": 29,
+     "hold": 1,
+     "sell": 0,
+     "date": "11/01/2026",
+     "consensus": "Buy",
+     "latest": {
+      "high": 331.98,
+      "avg": 325.64,
+      "low": 319.3
+     }
+    },
+    "x": 1793491200,
+    "y": 460.07
+   }
+  ]
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}
