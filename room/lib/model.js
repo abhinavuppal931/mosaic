@@ -23,13 +23,15 @@ export function seatPositions(n) {
 }
 
 /**
- * The short name of an option for chips and the heatmap ("Leans wait · 7"): an explicit `short`
- * if the council gives one, "wait" for a wait option, else the label up to its first comma.
+ * The short name of an option for chips, the heatmap and the score bars ("Leans wait · 7"): an
+ * explicit `short` if the council gives one, else the label up to its first comma. A wait option
+ * labelled "Wait for $150" reads "wait"; one labelled "Add after the December report" keeps its
+ * own words, so the score card names the same call as the verdict.
  */
 export const optShort = (o) => {
   if (!o) return '';
   if (o.short) return C.lowerFirst(o.short);
-  if (o.kind === 'wait') return 'wait';
+  if (o.kind === 'wait' && /^wait\b/i.test(String(o.label).trim())) return 'wait';
   return C.lowerFirst(String(o.label).split(',')[0].trim());
 };
 
@@ -37,7 +39,43 @@ export const optShort = (o) => {
  * The thresholds the Room needs from core's scripts/scoring.config.json. The server reads that
  * file and passes it in; this copy is only the fallback for running the Room without core.
  */
-export const DEFAULT_CONFIG = { agreement: { disagreeAtOrBelow: 4 } };
+export const DEFAULT_CONFIG = { agreement: { disagreeAtOrBelow: 4 }, leanPull: { flagAt: 1.0 }, premortem: { months: 12 } };
+
+/** The pre-mortem horizon in months: core's premortem.months, the rule the Chair writes verdict.md by. */
+export const premortemMonths = (cfg) => (Number.isInteger(cfg?.premortem?.months) && cfg.premortem.months > 0 ? cfg.premortem.months : DEFAULT_CONFIG.premortem.months);
+
+/**
+ * Lean pull, as core's scripts/lib/scoring.mjs computes it for scores.json: per seat, the move on
+ * the leaned option from Round 1 to its final card, minus its average move on the other options;
+ * weighted mean, one decimal. Positive means toward the lean. Null when no seat scored the lean
+ * in both rounds.
+ */
+export function leanPull(s, lean, options, weights = {}) {
+  const r1Cards = Object.fromEntries((s.rounds[1] || []).map((c) => [c.seat, c]));
+  const last = roundNums(s.rounds).slice(-1)[0];
+  const lastSeats = new Set((s.rounds[last] || []).map((c) => c.seat));
+  const fin = Object.entries(stateAt(s.rounds)).filter(([seat]) => lastSeats.has(seat));
+  const per = [];
+  for (const [seat, f] of fin) {
+    const a = r1Cards[seat];
+    if (!a || a.abstain || f.abstain || !isNum(a.scores?.[lean]) || !isNum(f.scores?.[lean])) continue;
+    const others = options.map((o) => o.id).filter((id) => id !== lean && isNum(a.scores?.[id]) && isNum(f.scores?.[id]));
+    const dOther = others.length ? others.reduce((sum, id) => sum + (f.scores[id] - a.scores[id]), 0) / others.length : 0;
+    per.push({ w: weights[seat]?.weight ?? (isNum(weights[seat]) ? weights[seat] : 1), pull: f.scores[lean] - a.scores[lean] - dOther });
+  }
+  if (!per.length) return null;
+  const wsum = per.reduce((sum, p) => sum + p.w, 0);
+  return r1(per.reduce((sum, p) => sum + p.w * p.pull, 0) / wsum);
+}
+
+/** True when a kill criterion is written in percentage points ("25 points") and its fact is a ratio. */
+export function criterionInPoints(k, fact) {
+  if (fact?.unit !== 'ratio') return false;
+  const u = String(k?.unit || '').toLowerCase();
+  if (u) return /point|pts?$/.test(u);
+  const t = String(k?.text || '');
+  return /\d\s*(percentage points?|points?|pts?)\b/i.test(t) && !/\d\s*%/.test(t);
+}
 
 /**
  * The jury: seats that count toward the option scores. Like core's scoringSet, a seat counts
@@ -648,25 +686,38 @@ export function verdictView(ctx, problems) {
     return { key: x.key, img: x.img, initials: x.initials, alt: `${x.name}, ${val}`, pct: ((val - 1) / 9) * 100, stack: n - 1 };
   });
 
-  // Your bias check: the leaned option's council score in Round 1 against now.
+  // Your bias check: which way the room moved on the leaned option once the lean was known.
+  // The number is core's lean pull (scores.json, the one verdict.md quotes); the bars are that
+  // option's council score in Round 1 and now.
   let bias = { none: true, word: 'None given', note: 'You did not share a lean, so there was nothing to check.' };
   const leanId = s.lean?.option;
   const leanO = options.find((o) => o.id === leanId);
   if (leanO && s.rounds[1]) {
     const before = councilScores(options, stateAt(s.rounds, 1), council.weights).find((t) => t.id === leanO.id)?.score;
     const after = score(leanO.id);
-    if (isNum(before) && isNum(after)) {
-      const d = r1(after - before);
-      const swapped = scored.map((x) => (x.id === leanO.id ? { ...x, score: before } : x));
+    const mine = leanPull(s, leanO.id, options, council.weights);
+    const fromCore = s.scores && (s.scores.round === undefined || s.scores.round === lastRound) && s.scores.leanPull?.option === leanO.id && isNum(s.scores.leanPull.value) ? s.scores.leanPull.value : null;
+    if (isNum(fromCore) && isNum(mine) && fromCore !== mine) problems.push({ file: 'scores.json', message: `lean pull is ${fromCore} but the seat scores give ${mine}` });
+    const pull = isNum(fromCore) ? fromCore : mine;
+    if (isNum(pull) || (isNum(before) && isNum(after))) {
+      const swapped = scored.map((x) => (x.id === leanO.id && isNum(before) ? { ...x, score: before } : x));
       const flips = pickRecommended(swapped) !== pickRecommended(scored);
+      const dir = !isNum(pull) ? null : pull >= 0.5 ? 'toward' : pull <= -0.5 ? 'away' : 'steady';
+      const flagAt = cfg.leanPull?.flagAt ?? 1;
+      const signed = (x) => `${x > 0 ? '+' : x < 0 ? '-' : ''}${C.f1(Math.abs(x))}`;
+      const saw = recheck ? `Once the council saw its last verdict, “${leanO.label}”,` : `Once the council saw you favoured “${leanO.label}”,`;
+      const whose = recheck ? 'its last verdict' : 'your lean';
+      const moved = dir === 'toward' ? `the room moved toward ${whose}` : dir === 'away' ? `the room moved away from ${whose}` : dir === 'steady' ? `the room held steady on ${whose}` : 'the room’s pull could not be measured';
+      const pullText = isNum(pull) ? `: a pull of ${signed(pull)} against the other choices` : '';
+      const flagText = dir === 'toward' && pull >= flagAt ? ' That is large enough for the Chair to flag.' : '';
+      const scoreText = isNum(before) && isNum(after) ? ` Its score went from ${C.f1(before)} to ${C.f1(after)}, ${flips ? 'enough to change the verdict' : 'not enough to change the verdict'}.` : '';
       bias = {
         none: false,
-        word: Math.abs(d) < 0.5 ? 'Small' : Math.abs(d) < 1 ? 'Moderate' : 'Large',
-        before: C.f1(before), after: C.f1(after), beforePct: before * 10, afterPct: after * 10,
-        note: (() => {
-          const saw = recheck ? `Once the council saw its last verdict, “${leanO.label}”,` : `Once the council saw you favoured “${leanO.label}”,`;
-          return d === 0 ? `${saw} its score did not move.` : `${saw} that choice ${d > 0 ? 'gained' : 'lost'} ${C.f1(Math.abs(d))}. ${flips ? 'Enough to change the verdict.' : 'Not enough to change the verdict.'}`;
-        })(),
+        word: dir === 'toward' ? 'Moved toward' : dir === 'away' ? 'Moved away' : dir === 'steady' ? 'Held steady' : 'Not measured',
+        direction: dir,
+        pull: isNum(pull) ? signed(pull) : null,
+        ...(isNum(before) && isNum(after) ? { before: C.f1(before), after: C.f1(after), beforePct: before * 10, afterPct: after * 10 } : {}),
+        note: `${saw} ${moved}${pullText}.${flagText}${scoreText}`,
       };
     }
   }
@@ -683,8 +734,10 @@ export function verdictView(ctx, problems) {
   const kills = (Array.isArray(v.kill_criteria) ? v.kill_criteria : []).map((k) => {
     const kk = typeof k === 'string' ? { text: k } : k || {};
     const f = kk.fact ? factsByKey.get(kk.fact) : null;
-    const at = kk.op && kk.value !== undefined ? `${C.opWord(kk.op)} ${f ? C.factValue({ ...f, value: kk.value }) : kk.value}` : 'Checked by the Chair';
-    return { text: C.sentence(kk.text), at, now: f ? C.factValue(f) : 'Not measured', title: f ? factView(f).title : '' };
+    // Show the unit the criterion is written in: "25 points" stays points, not "25%".
+    const shown = (fact) => (fact && criterionInPoints(kk, fact) && isNum(fact.value) ? C.factValue({ ...fact, unit: 'percentage points', value: fact.value * 100 }) : C.factValue(fact));
+    const at = kk.op && kk.value !== undefined ? `${C.opWord(kk.op)} ${f ? shown({ ...f, value: kk.value }) : kk.value}` : 'Checked by the Chair';
+    return { text: C.sentence(kk.text), at, now: f ? shown(f) : 'Not measured', title: f ? factView(f).title : '' };
   });
 
   const date = String(council.started || s.pack?.asOf || '').slice(0, 10);
@@ -694,7 +747,6 @@ export function verdictView(ctx, problems) {
   if (isNum(days) && days >= 0 && days <= 14) banner = days === 0 ? `Results are due today. That is the first test of the council’s conditions.` : `Results are due in about ${C.word(days)} ${days === 1 ? 'day' : 'days'}, on ${C.fmtDate(nextReport)}. That is the first test of the council’s conditions.`;
   else if (v.recheck?.date) banner = `The council will look at this again on ${C.fmtDate(v.recheck.date)}.`;
 
-  const yrs = C.horizonYears(council.horizon);
   const minority = v.minority?.seat ? info(v.minority.seat) : null;
   const voteRows = seats.map((x) => {
     const st = final[x.key];
@@ -740,7 +792,8 @@ export function verdictView(ctx, problems) {
     objection: minority ? { ...minority, quote: C.sentence(v.minority.quote).replace(/[.;,]?$/, '.'), ifText: C.datesInText(C.sentence(v.minority.would_have_to_be_true || '')) } : null,
     why: (v.why || []).slice(0, 3).map((w) => ({ ...(w.seat ? info(w.seat) : { name: 'The council', img: null, initials: 'C' }), text: C.datesInText(C.sentence(w.point)) })),
     premortem: {
-      intro: yrs ? `Imagine it is ${C.monthYear(date, yrs)} and this lost money. These are the council’s most likely reasons.` : 'Imagine this lost money a few years from now. These are the council’s most likely reasons.',
+      // The same horizon the Chair writes in verdict.md (core's premortem.months), not the decision's horizon.
+      intro: C.monthYear(date, 0) ? `Imagine it is ${C.monthYearAfter(date, premortemMonths(cfg))} and this lost money. These are the council’s most likely reasons.` : `Imagine it is ${C.monthsWord(premortemMonths(cfg))} from now and this lost money. These are the council’s most likely reasons.`,
       items: (v.premortem || []).slice(0, 3).map((p) => C.datesInText(C.sentence(p))),
     },
     share: {

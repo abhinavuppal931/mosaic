@@ -21,5 +21,6 @@
   "unanimity": { "maxSpread": 1 },
   "confidence": { "spreadPenaltyAt": 5 },
   "leanPull": { "flagAt": 1.0 },
+  "premortem": { "months": 12 },
   "evidence": { "coverageWeight": 0.5, "citedWeight": 0.5, "high": 0.75, "medium": 0.5 }
 }

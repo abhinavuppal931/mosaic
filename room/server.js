@@ -72,7 +72,8 @@ export function parseOptions(argv = [], env = process.env) {
 }
 
 /**
- * Core's scoring thresholds (scripts/scoring.config.json); the Room uses agreement.disagreeAtOrBelow.
+ * Core's scoring thresholds (scripts/scoring.config.json); the Room uses agreement.disagreeAtOrBelow,
+ * leanPull.flagAt and premortem.months.
  * Falls back to the model's defaults when core is not installed next to the Room.
  */
 export function loadScoringConfig(file, log = () => {}) {
@@ -81,7 +82,12 @@ export function loadScoringConfig(file, log = () => {}) {
     const c = JSON.parse(fs.readFileSync(file, 'utf8'));
     const t = c?.agreement?.disagreeAtOrBelow;
     if (typeof t !== 'number') throw new Error('agreement.disagreeAtOrBelow is missing');
-    return { ...DEFAULT_CONFIG, agreement: { ...DEFAULT_CONFIG.agreement, ...c.agreement } };
+    return {
+      ...DEFAULT_CONFIG,
+      agreement: { ...DEFAULT_CONFIG.agreement, ...c.agreement },
+      leanPull: { ...DEFAULT_CONFIG.leanPull, ...(c.leanPull || {}) },
+      premortem: { ...DEFAULT_CONFIG.premortem, ...(c.premortem || {}) },
+    };
   } catch (e) {
     log(`scoring config at ${file} could not be read (${e.message}); using the defaults`);
     return DEFAULT_CONFIG;

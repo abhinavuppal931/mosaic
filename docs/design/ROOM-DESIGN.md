@@ -37,7 +37,7 @@ The fonts are self-hosted:
   - Council score: bars for every option.
   - Evidence: one tick per fact, filled when the fact was found.
   - How united: each seat's avatar on a 1 to 10 line, at its score for the recommended option.
-  - Your bias check: the score before and after the user's lean was revealed.
+  - Your bias check: the leaned option's score before and after the lean was revealed. The word names which way the room moved ("Moved toward", "Moved away", "Held steady"), never a size that reads as an accusation, and the note quotes core's lean pull, the number verdict.md uses.
 - **The 3D chamber:** seat medallions are positioned over the seven chairs in `table.jpg`. Seat positions as percentages are in A3-Live's seat array. The speaker gets the amber ring and the spotlight.
 - **Phone, under 760px:**
   - The question comes first, then the speaker, then a horizontal seat strip.
