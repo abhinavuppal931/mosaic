@@ -734,8 +734,9 @@ export function verdictView(ctx, problems) {
   const kills = (Array.isArray(v.kill_criteria) ? v.kill_criteria : []).map((k) => {
     const kk = typeof k === 'string' ? { text: k } : k || {};
     const f = kk.fact ? factsByKey.get(kk.fact) : null;
-    // Show the unit the criterion is written in: "25 points" stays points, not "25%".
-    const shown = (fact) => (fact && criterionInPoints(kk, fact) && isNum(fact.value) ? C.factValue({ ...fact, unit: 'percentage points', value: fact.value * 100 }) : C.factValue(fact));
+    // Show the unit the criterion is written in: "25 points" stays points, not "25%", at the
+    // same one-decimal precision a percent would show (37.9 points, never 37.92).
+    const shown = (fact) => (fact && criterionInPoints(kk, fact) && isNum(fact.value) ? C.factValue({ ...fact, unit: 'percentage points', value: Math.round(fact.value * 1000) / 10 }) : C.factValue(fact));
     const at = kk.op && kk.value !== undefined ? `${C.opWord(kk.op)} ${f ? shown({ ...f, value: kk.value }) : kk.value}` : 'Checked by the Chair';
     return { text: C.sentence(kk.text), at, now: f ? shown(f) : 'Not measured', title: f ? factView(f).title : '' };
   });

@@ -76,6 +76,8 @@ test('kill criteria: a criterion written in points shows points, not percent', (
   const k = buildModel(s).verdict.kills;
   assert.equal(k[0].at, 'Over 25 points');
   assert.equal(k[0].now, '12.3 points');
+  s.pack.facts.find((f) => f.id === 'F900').value = 0.3792;
+  assert.equal(buildModel(s).verdict.kills[0].now, '37.9 points', 'points keep one decimal, like percent');
   assert.equal(k[1].at, 'Over 25%', 'a criterion written in percent keeps percent');
   assert.equal(k[2].at, 'Under 70%');
   assert.equal(criterionInPoints({ unit: 'points' }, { unit: 'ratio' }), true);
