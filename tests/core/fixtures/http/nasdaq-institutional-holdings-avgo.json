@@ -1,0 +1,182 @@
+{
+ "data": {
+  "ownershipSummary": {
+   "SharesOutstandingPCT": {
+    "label": "Institutional Ownership",
+    "value": "88.66%"
+   },
+   "ShareoutstandingTotal": {
+    "label": "Total Shares Outstanding (millions)",
+    "value": "4,774"
+   },
+   "TotalHoldingsValue": {
+    "label": "Total Value of Holdings (millions)",
+    "value": "$1,321,907"
+   }
+  },
+  "activePositions": {
+   "asOf": null,
+   "headers": {
+    "positions": "Active Positions",
+    "holders": "Holders",
+    "shares": "Shares"
+   },
+   "rows": [
+    {
+     "positions": "Increased Positions",
+     "holders": "2,713",
+     "shares": "139,005,605"
+    },
+    {
+     "positions": "Decreased Positions",
+     "holders": "2,136",
+     "shares": "131,261,312"
+    },
+    {
+     "positions": "Held Positions",
+     "holders": "387",
+     "shares": "3,962,003,090"
+    },
+    {
+     "positions": "Total Institutional Shares",
+     "holders": "5,236",
+     "shares": "4,232,270,007"
+    }
+   ]
+  },
+  "newSoldOutPositions": {
+   "asOf": null,
+   "headers": {
+    "positions": "Active Positions",
+    "holders": "Holders",
+    "shares": "Shares"
+   },
+   "rows": [
+    {
+     "positions": "New Positions",
+     "holders": "232",
+     "shares": "25,016,400"
+    },
+    {
+     "positions": "Sold Out Positions",
+     "holders": "193",
+     "shares": "4,152,815"
+    }
+   ]
+  },
+  "holdingsTransactions": {
+   "totalRecords": "5236",
+   "institutionalHolders": "5,236 Institutional Holders",
+   "sharesHeld": "4,232,270,007 Total Shares Held",
+   "table": {
+    "asOf": null,
+    "headers": {
+     "ownerName": "Owner Name",
+     "date": "Date",
+     "sharesHeld": "Shares Held",
+     "sharesChange": "Change (Shares)",
+     "sharesChangePCT": "Change (%)",
+     "marketValue": "Value (In 1,000s)"
+    },
+    "rows": [
+     {
+      "ownerName": "Vanguard Group Inc",
+      "date": "12/31/2025",
+      "sharesHeld": "482,707,302",
+      "sharesChange": "3,919,715",
+      "sharesChangePCT": "0.819%",
+      "marketValue": "$150,768,799",
+      "url": "/market-activity/institutional-portfolio/vanguard-group-inc-61322"
+     },
+     {
+      "ownerName": "Blackrock, Inc.",
+      "date": "9/30/2026",
+      "sharesHeld": "395,562,035",
+      "sharesChange": "-2,651,791",
+      "sharesChangePCT": "-0.666%",
+      "marketValue": "$123,549,846",
+      "url": "/market-activity/institutional-portfolio/blackrock-inc-1287173"
+     },
+     {
+      "ownerName": "Vanguard Capital Management Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "311,341,423",
+      "sharesChange": "2,172,841",
+      "sharesChangePCT": "0.703%",
+      "marketValue": "$97,244,380",
+      "url": "/market-activity/institutional-portfolio/vanguard-capital-management-llc-1383464"
+     },
+     {
+      "ownerName": "State Street Corp",
+      "date": "9/30/2026",
+      "sharesHeld": "201,032,203",
+      "sharesChange": "4,131,662",
+      "sharesChangePCT": "2.098%",
+      "marketValue": "$62,790,398",
+      "url": "/market-activity/institutional-portfolio/state-street-corp-6697"
+     },
+     {
+      "ownerName": "Vanguard Portfolio Management Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "137,710,758",
+      "sharesChange": "10,709,245",
+      "sharesChangePCT": "8.432%",
+      "marketValue": "$43,012,578",
+      "url": "/market-activity/institutional-portfolio/vanguard-portfolio-management-llc-1366704"
+     },
+     {
+      "ownerName": "Fmr Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "127,431,404",
+      "sharesChange": "-16,927,769",
+      "sharesChangePCT": "-11.726%",
+      "marketValue": "$39,801,925",
+      "url": "/market-activity/institutional-portfolio/fmr-llc-12407"
+     },
+     {
+      "ownerName": "Capital World Investors",
+      "date": "9/30/2026",
+      "sharesHeld": "123,450,454",
+      "sharesChange": "1,557,595",
+      "sharesChangePCT": "1.278%",
+      "marketValue": "$38,558,515",
+      "url": "/market-activity/institutional-portfolio/capital-world-investors-767199"
+     },
+     {
+      "ownerName": "Geode Capital Management, Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "117,945,558",
+      "sharesChange": "1,550,763",
+      "sharesChangePCT": "1.332%",
+      "marketValue": "$36,839,116",
+      "url": "/market-activity/institutional-portfolio/geode-capital-management-llc-396991"
+     },
+     {
+      "ownerName": "Capital Research Global Investors",
+      "date": "9/30/2026",
+      "sharesHeld": "108,706,484",
+      "sharesChange": "-4,419,828",
+      "sharesChangePCT": "-3.907%",
+      "marketValue": "$33,953,383",
+      "url": "/market-activity/institutional-portfolio/capital-research-global-investors-767200"
+     },
+     {
+      "ownerName": "Jpmorgan Chase & Co",
+      "date": "9/30/2026",
+      "sharesHeld": "95,098,627",
+      "sharesChange": "82,479",
+      "sharesChangePCT": "0.087%",
+      "marketValue": "$29,703,105",
+      "url": "/market-activity/institutional-portfolio/jpmorgan-chase--co-8702"
+     }
+    ]
+   }
+  }
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}

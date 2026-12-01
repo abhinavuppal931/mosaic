@@ -84,24 +84,33 @@ describe('ticker pack (zero-key stack, MSFT fixtures)', () => {
     assert.match(fact(pack, 'dcf_value_base').note, /not a price target/);
   });
 
-  test('missing data is visible: news, estimates, short interest, credit spreads', () => {
-    for (const k of ['eps_estimate_next_fy', 'short_interest', 'macro_hy_oas', 'institutional_holders']) {
-      const f = fact(pack, k);
-      assert.equal(f.value, null, k);
-      assert.equal(f.status, 'missing', k);
-      assert.ok(f.note, `${k} should say why`);
-    }
-    assert.equal(fact(pack, 'forward_pe').status, 'missing');
-    assert.equal(pack.coverage.byCapability.news, 'missing');
-    assert.ok(pack.warnings.some((w) => /No news/.test(w)));
-    assert.ok(pack.warnings.some((w) => /hy_oas/.test(w)));
+  test('keyless fallbacks fill news, estimates, holders, short interest and credit spreads', () => {
+    for (const cap of ['news', 'estimates', 'holdings', 'shortInterest']) assert.equal(pack.coverage.byCapability[cap], 'ok', cap);
+    const by = (cap) => pack.providers.find((p) => p.capability === cap);
+    assert.equal(by('news').source, 'news-rss');
+    assert.equal(by('estimates').source, 'nasdaq');
+    assert.equal(by('holdings').source, 'nasdaq');
+    assert.equal(by('shortInterest').source, 'nasdaq');
+    for (const cap of ['news', 'estimates', 'holdings', 'shortInterest']) assert.match(by(cap).note, /unofficial/, `${cap} is labelled unofficial`);
+    // Keyed providers come first and are skipped without a key.
+    assert.deepEqual(by('estimates').attempts.map((a) => [a.provider, a.status]), [['fmp', 'skipped'], ['finnhub', 'skipped'], ['nasdaq', 'ok']]);
+    assert.equal(fact(pack, 'eps_estimate_next_fy').source, 'nasdaq');
+    assert.equal(typeof fact(pack, 'forward_pe').value, 'number');
+    assert.equal(fact(pack, 'revenue_estimate_next_fy').value, null, 'Nasdaq has no revenue consensus');
+    assert.match(fact(pack, 'revenue_estimate_next_fy').note, /does not supply/);
+    assert.equal(typeof fact(pack, 'short_interest').value, 'number');
+    assert.match(fact(pack, 'short_interest').label, /shares outstanding/);
+    assert.match(fact(pack, 'institutional_holders').value, /Vanguard/);
+    assert.equal(fact(pack, 'macro_hy_oas').source, 'fred-csv');
+    assert.ok(pack.news.length >= 2);
+    assert.ok(!pack.warnings.some((w) => /No news|hy_oas/.test(w)));
   });
 
   test('coverage score weights the core capabilities', () => {
-    // profile, quote, history, financials, insiders ok; macro 4 of 5; news and estimates missing.
-    assert.equal(pack.coverage.score, Math.round(((5 + 0.8) / 8) * 1000) / 1000);
+    // profile, quote, history, financials, insiders, news, estimates ok; macro 5 of 5.
+    assert.equal(pack.coverage.score, 1);
     assert.equal(pack.coverage.byCapability.ratios, 'computed');
-    assert.equal(pack.coverage.byCapability.macro, 'partial');
+    assert.equal(pack.coverage.byCapability.macro, 'ok');
   });
 
   test('macro context and the next report estimate', () => {
@@ -118,7 +127,8 @@ describe('ticker pack (zero-key stack, MSFT fixtures)', () => {
     assert.ok(b.facts.length > 10);
     assert.ok(['strong', 'adequate', 'thin'].includes(b.evidenceCap));
     assert.ok(b.checks.every((c) => ['pass', 'fail', 'missing'].includes(c.result) && c.heuristic));
-    assert.ok(pack.packs.burry.missing.includes(fact(pack, 'short_interest').id));
+    assert.ok(pack.packs.burry.facts.includes(fact(pack, 'short_interest').id));
+    assert.ok(!pack.packs.burry.missing.includes(fact(pack, 'short_interest').id));
     assert.equal(Object.keys(pack.packs).length, 13);
   });
 
@@ -132,7 +142,7 @@ describe('ticker pack (zero-key stack, MSFT fixtures)', () => {
     assert.equal(fin.source, 'sec-edgar');
     assert.equal(fin.attempts[0].status, 'ok');
     const est = pack.providers.find((p) => p.capability === 'estimates');
-    assert.ok(est.attempts.every((a) => a.status === 'skipped'));
+    assert.ok(est.attempts.filter((a) => a.provider !== 'nasdaq').every((a) => a.status === 'skipped'));
   });
 
   test('renders a human view with MISSING shown, never filled', () => {
@@ -142,6 +152,34 @@ describe('ticker pack (zero-key stack, MSFT fixtures)', () => {
     assert.match(md, /MISSING/);
     assert.match(md, /## Seat evidence/);
     assert.ok(!/\u2014/.test(md), 'no em dashes in user-facing copy');
+  });
+});
+
+describe('ticker pack when the keyless fallbacks are down', () => {
+  let pack;
+  before(async () => {
+    const { FREE_ROUTES } = await import('./helpers/setup.mjs');
+    const down = [
+      { match: /api\.nasdaq\.com/, status: 503, body: 'down' },
+      { match: /feeds\.finance\.yahoo\.com/, status: 429, body: 'Too Many Requests' },
+      { match: /news\.google\.com/, status: 503, body: 'down' },
+      { match: /fredgraph\.csv/, status: 503, body: 'down' },
+    ];
+    pack = await msftPack({ routes: [...down, ...FREE_ROUTES] });
+  });
+
+  test('missing data stays visible with a reason: news, estimates, short interest, holders, credit spreads', () => {
+    for (const k of ['eps_estimate_next_fy', 'short_interest', 'short_interest_shares', 'macro_hy_oas', 'institutional_holders']) {
+      const f = fact(pack, k);
+      assert.equal(f.value, null, k);
+      assert.ok(['missing', 'error'].includes(f.status), `${k} ${f.status}`);
+      assert.ok(f.note, `${k} should say why`);
+    }
+    assert.equal(fact(pack, 'forward_pe').status, 'missing');
+    assert.equal(pack.coverage.byCapability.news, 'error');
+    assert.ok(pack.warnings.some((w) => /No news/.test(w)));
+    assert.ok(pack.warnings.some((w) => /hy_oas/.test(w)));
+    assert.ok(pack.coverage.score < 1);
   });
 });
 
@@ -186,7 +224,7 @@ describe('macro pack', () => {
     assert.equal(fact(pack, 'macro_cpi_yoy').unit, 'percent');
     assert.equal(fact(pack, 'macro_unemployment').source, 'bls');
     assert.equal(typeof fact(pack, 'macro_real_policy_rate').value, 'number');
-    assert.equal(fact(pack, 'macro_vix').value, null);
+    assert.equal(fact(pack, 'macro_vix').source, 'fred-csv');
     assert.ok(pack.series.macro.ust_10y.points.length > 10);
     assert.ok(pack.packs.druckenmiller.facts.length >= 10);
   });

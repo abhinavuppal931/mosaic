@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Verify a council session: every cited fact id exists in data-pack.json, every quote
-// attributed to a source id is verbatim in that seat's brain. Writes citations.json.
+// Verify a council session: every cited fact id exists in data-pack.json, a date or number
+// written right before a fact id matches that fact's value, and every quote attributed to a
+// source id is verbatim in that seat's brain. Writes citations.json.
 //
 //   node scripts/check-citations.mjs <session dir> [--roster <file>] [--brains <dir>] [--json] [--no-write]
 //
-// Exit 0 when clean, 1 when any fact id or quote fails (the Chair removes those items and
+// Exit 0 when clean, 1 when any fact id, quoted value or quote fails (the Chair removes those items and
 // notes it), 64 on usage errors.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ export function main(argv) {
   else {
     const s = report.stats;
     if (!report.verdictChecked) console.log('note: no verdict.md or verdict.json yet; run this again after writing the verdict');
-    console.log(`fact ids cited: ${s.factCitations} (unknown ${s.factIdsUnknown}, pointing at missing data ${s.factIdsMissingData}); quotes verified: ${s.quotesVerified}; quotes of earlier rounds or the brief: ${s.quotesInternal}; unverified: ${s.quotesUnverified}; numbers without a fact id: ${s.uncitedNumbers}`);
+    console.log(`fact ids cited: ${s.factCitations} (unknown ${s.factIdsUnknown}, pointing at missing data ${s.factIdsMissingData}); values checked: ${s.valuesChecked} (wrong ${s.valueMismatches}); quotes verified: ${s.quotesVerified}; quotes of earlier rounds or the brief: ${s.quotesInternal}; unverified: ${s.quotesUnverified}; numbers without a fact id: ${s.uncitedNumbers}`);
     for (const e of report.errors) console.log(`  FAIL ${e.type} [${e.file}${e.seat ? ` ${e.seat}` : ''}] ${e.id || ''} ${e.quote ? `"${e.quote}" ` : ''}${e.detail}`);
     for (const w of report.warnings) console.log(`  warn ${w.type} [${w.file}${w.seat ? ` ${w.seat}` : ''}] ${w.id || ''} ${w.detail}`);
   }

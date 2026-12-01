@@ -90,7 +90,7 @@ Written by `data/cli.mjs pack`. Top level:
 | `facts[]` | See below |
 | `packs` | Per seat key: `facts` (ids), `missing` (ids), `coverage`, `evidenceCap` (strong/adequate/thin), `checks[]` (`label`, `metric`, `op`, `threshold`, `fact`, `value`, `result` pass/fail/missing, `heuristic: true`) |
 | `series` | `price` (weekly `[date, close, adjClose]`), `annual` (normalized fiscal years and TTM), `macro` (monthly `[date, value]` per series), `prices` per ticker for portfolios |
-| `news[]` | Headlines when a keyed provider supplied them: `time`, `title`, `source`, `url` |
+| `news[]` | Headlines (a keyed provider, else the Yahoo Finance and Google News RSS feeds): `time`, `title`, `source`, `url` |
 | `disclaimer` | The footer line |
 
 Each fact:
@@ -203,7 +203,7 @@ Skip in quick mode when Round 3 is skipped. `wait_for_pitch` is `{ "trigger": ".
 
 ## citations.json (`mosaic.citations/1`)
 
-Written by `scripts/check-citations.mjs`: `ok`, `stats` (`factCitations`, `factIdsUnknown`, `factIdsMissingData`, `quotesVerified`, `quotesInternal`, `quotesUnverified`, `uncitedNumbers`), `errors[]` and `warnings[]` (`type`, `file`, `seat`, `id`, `quote`, `detail`), `files[]` (round files, `draft-resolution.md`, `verdict.md`, and `verdict.json` as the text of all its string values), and `verdictChecked` (true once a verdict file existed when it ran). The final `citations.json` must have `verdictChecked: true`.
+Written by `scripts/check-citations.mjs`: `ok`, `stats` (`factCitations`, `factIdsUnknown`, `factIdsMissingData`, `valuesChecked`, `valueMismatches`, `quotesVerified`, `quotesInternal`, `quotesUnverified`, `uncitedNumbers`), `errors[]` and `warnings[]` (`type`, `file`, `seat`, `id`, `quote`, `detail`; a `value_mismatch` error means a date or number written right before a fact id does not match that fact), `files[]` (round files, `draft-resolution.md`, `verdict.md`, and `verdict.json` as the text of all its string values), and `verdictChecked` (true once a verdict file existed when it ran). The final `citations.json` must have `verdictChecked: true`.
 
 ## verdict.json (`mosaic.verdict/1`), written last
 

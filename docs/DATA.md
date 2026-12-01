@@ -14,8 +14,13 @@ Out of the box Mosaic uses free sources only:
 | Treasury yield curve | US Treasury | None |
 | Policy rate | New York Fed (effective fed funds) | None |
 | CPI, unemployment, payrolls | BLS public API v1 (about 25 queries a day per IP) | None |
-| Credit spreads, VIX | FRED | Free key |
-| News, analyst estimates, short interest | Not available without a key: shown as missing | |
+| Credit spreads, VIX | FRED's website download (fredgraph.csv; best effort, never cached) | None |
+| News | Yahoo Finance headline RSS and a Google News RSS search, merged (unofficial, best effort, labelled as such) | None |
+| Analyst EPS estimates, price targets, institutional holders, short interest | Nasdaq.com's data API (unofficial, best effort, labelled as such; no revenue consensus) | None |
+
+The unofficial sources are what nasdaq.com and the two news sites use for their own pages. They have no published terms or limits and can change or block without notice. When one fails, the data health table in the pack says so and the fact shows as missing with the reason. A key, below, puts an official source first.
+
+Share counts and per-share figures (diluted shares, EPS) filed before a stock split are put on today's share basis, using the split dates in the price history, so share-count change, book value per share and P/E history do not jump at a split.
 
 Ratios (P/E, ROIC, FCF yield, margins, leverage, reverse DCF and the rest) are computed locally from the filings, with the formula stored on every fact.
 
@@ -47,10 +52,12 @@ Keys come only from environment variables or from `.env.local` in your Mosaic ho
 
 | Provider | Variable | Free tier | Adds |
 |---|---|---|---|
-| FRED | `FRED_API_KEY` | Free key | High-yield spread, VIX, and a first source for every macro series |
-| Financial Modeling Prep | `FMP_API_KEY` | About 250 calls a day, US | Estimates, news, a second source for prices and fundamentals |
+| FRED | `FRED_API_KEY` | Free key | The official FRED API, first for every macro series |
+| Financial Modeling Prep | `FMP_API_KEY` | About 250 calls a day, US | Estimates with revenue consensus, news, a second source for prices and fundamentals |
 | Finnhub | `FINNHUB_API_KEY` | 60 calls a minute | News, next earnings date, insider trades |
 | Massive (Polygon) | `MASSIVE_API_KEY` or `POLYGON_API_KEY` | 5 calls a minute, end of day | Prices and news |
+
+A keyed provider always comes before the keyless one for the same data.
 | BLS v2 | `BLS_API_KEY` | 500 queries a day | Longer, less rate-limited labor and inflation data |
 
 Add a line such as `FRED_API_KEY=your-key` to `.env.local` in your Mosaic home (or export it in your shell), then check it, inside the clone:
@@ -73,7 +80,7 @@ node data/cli.mjs check-provider fred
 { "chains": { "quote": ["fmp", "yahoo"], "priceHistory": ["fmp", "yahoo"] } }
 ```
 
-When a provider fails, the router moves to the next one and labels the result `fallback`. If every live provider fails, it serves the last good cached answer labelled `stale`. Otherwise the data is `missing`. FRED responses are never cached (FRED's terms).
+When a provider fails, the router moves to the next one and labels the result `fallback`. If every live provider fails, it serves the last good cached answer labelled `stale`. Otherwise the data is `missing`. FRED responses, keyed or not, are never cached (FRED's terms).
 
 ## Writing a custom adapter
 

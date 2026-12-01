@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSession } from '../../lib/session.js';
 import { seatResolver } from '../../lib/seats.js';
-import { buildModel } from '../../lib/model.js';
+import { buildModel, leanPull } from '../../lib/model.js';
 import { loadScoringConfig } from '../../server.js';
 
 const ROOM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -50,6 +50,12 @@ for (const dir of sessions) {
       for (const row of expected.scorecard) assert.equal(m.verdict.votes.find((v) => v.key === row.seat).agreement, row.agreement, row.seat);
       const counts = m.verdict.counts;
       assert.deepEqual({ agrees: counts.agrees, 'partly agrees': counts['partly agrees'], disagrees: counts.disagrees, abstains: counts.abstains }, expected.agreement);
+    }
+
+    // The bias check's number is core's lean pull, the one verdict.md quotes.
+    if (expected.leanPull && cs.lean?.option) {
+      const s = readSession(dir, { resolve: seatResolver(roster) });
+      assert.equal(leanPull(s, cs.lean.option, s.council.options, s.council.weights), expected.leanPull.value);
     }
   });
 }

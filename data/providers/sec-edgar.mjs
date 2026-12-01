@@ -131,7 +131,9 @@ export function normalizeCompanyFacts(cf, { limit = 10, tags = TAGS } = {}) {
   if (!fyEnds.length) return null;
 
   const periods = fyEnds.map((end) => {
-    const p = { periodEnd: end, fiscalYear: Number(end.slice(0, 4)), form: null, filed: null, accession: null, income: {}, balance: {}, cashflow: {}, tags: {} };
+    // filedAt: when each value was filed. A value filed before a stock split is on the old
+    // share basis; the pack uses this to split-adjust per-share figures (data/lib/splits.mjs).
+    const p = { periodEnd: end, fiscalYear: Number(end.slice(0, 4)), form: null, filed: null, accession: null, income: {}, balance: {}, cashflow: {}, tags: {}, filedAt: {} };
     for (const section of ['income', 'balance', 'cashflow']) {
       for (const [field, def] of Object.entries(tags[section])) {
         const unit = def.unit || 'USD';
@@ -139,6 +141,7 @@ export function normalizeCompanyFacts(cf, { limit = 10, tags = TAGS } = {}) {
         p[section][field] = hit ? hit.value : null;
         if (hit) {
           p.tags[field] = hit.tag;
+          p.filedAt[field] = hit.filed;
           if (!p.filed || hit.filed > p.filed) {
             p.filed = hit.filed;
             p.form = hit.form;
@@ -178,12 +181,12 @@ function ttmBlock(facts, tags, lastFyEnd) {
       if (field === 'dilutedShares') continue;
       for (const tag of allFlowTags(def.tags)) {
         const all = unitEntries(facts, tag, unit).filter((e) => e.start);
-        const fy = all.find((e) => e.end === lastFyEnd && days(e.start, e.end) > 300 && days(e.start, e.end) < 400);
+        const fy = latestFiled(all.filter((e) => e.end === lastFyEnd && days(e.start, e.end) > 300 && days(e.start, e.end) < 400));
         if (!fy) continue;
         const ytds = all.filter((e) => e.end > lastFyEnd && Math.abs(days(lastFyEnd, e.start) - 1) <= 4 && days(e.start, e.end) < 300);
         if (!ytds.length) break;
         const ytd = ytds.reduce((a, b) => (b.end > a.end || (b.end === a.end && b.filed > a.filed) ? b : a));
-        const prior = all.find((e) => Math.abs(days(e.start, ytd.start) - 365) <= 7 && Math.abs(days(e.end, ytd.end) - 365) <= 7 && days(e.start, e.end) < 300);
+        const prior = latestFiled(all.filter((e) => Math.abs(days(e.start, ytd.start) - 365) <= 7 && Math.abs(days(e.end, ytd.end) - 365) <= 7 && days(e.start, e.end) < 300));
         if (!prior) break;
         out[section][field] = fy.val + ytd.val - prior.val;
         out.periodEnd = ytd.end;
@@ -206,6 +209,11 @@ function ttmBlock(facts, tags, lastFyEnd) {
   const { operatingCF, capex } = out.cashflow;
   out.cashflow.freeCashFlow = operatingCF !== null && capex !== null ? operatingCF - capex : null;
   return out;
+}
+
+/** The entry filed last (a later filing restates, e.g. after a stock split), or null. */
+function latestFiled(entries) {
+  return entries.length ? entries.reduce((a, b) => (String(b.filed) > String(a.filed) ? b : a)) : null;
 }
 
 function latestDei(facts, tag) {
@@ -333,7 +341,7 @@ export default {
 
   async getHoldings(symbol, { managerCik } = {}, ctx) {
     if (!managerCik) {
-      return result(null, { source: 'sec-edgar', note: 'EDGAR lists 13F holdings per manager; holders of one ticker need a keyed provider' });
+      return result(null, { source: 'sec-edgar', note: 'EDGAR lists 13F holdings per manager; holders of one ticker come from another provider' });
     }
     const cik = pad(managerCik);
     const sub = await submissions(cik, ctx);

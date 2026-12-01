@@ -30,6 +30,15 @@ export const FREE_ROUTES = [
   { match: /api\.bls\.gov\/publicAPI\/v1\/timeseries\/data\/CUUR0000SA0$/, file: 'bls-v1-CUUR0000SA0.json' },
   { match: /api\.bls\.gov\/publicAPI\/v1\/timeseries\/data\/LNS14000000/, file: 'bls-v1-LNS14000000.json' },
   { match: /api\.bls\.gov\/publicAPI\/v1\/timeseries\/data\/CES0000000001/, file: 'bls-v1-CES0000000001.json' },
+  // Keyless fallbacks for news, estimates, holders, short interest and FRED-only macro series.
+  { match: /api\.nasdaq\.com\/api\/analyst\/MSFT\/earnings-forecast/, file: 'nasdaq-earnings-forecast-msft.json' },
+  { match: /api\.nasdaq\.com\/api\/analyst\/MSFT\/targetprice/, file: 'nasdaq-targetprice-msft.json' },
+  { match: /api\.nasdaq\.com\/api\/company\/MSFT\/institutional-holdings/, file: 'nasdaq-institutional-holdings-msft.json' },
+  { match: /api\.nasdaq\.com\/api\/quote\/MSFT\/short-interest/, file: 'nasdaq-short-interest-msft.json' },
+  { match: /feeds\.finance\.yahoo\.com\/rss\/2\.0\/headline\?s=MSFT/, file: 'yahoo-rss-msft.xml' },
+  { match: /news\.google\.com\/rss\/search\?q=MICROSOFT\+MSFT/i, file: 'google-news-msft.xml' },
+  { match: /fredgraph\.csv\?id=BAMLH0A0HYM2/, file: 'fred-csv-BAMLH0A0HYM2.csv' },
+  { match: /fredgraph\.csv\?id=VIXCLS/, file: 'fred-csv-VIXCLS.csv' },
 ];
 
 /**
