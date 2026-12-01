@@ -41,6 +41,38 @@ const TYPES = {
   '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon',
 };
 
+// Switzer comes from Fontshare (its licence forbids redistributing the files), so its two
+// hosts are the only outside origins the page may load from. Inline style attributes are
+// used for computed widths, hence 'unsafe-inline' for styles only; scripts stay 'self'.
+const SECURITY_HEADERS = {
+  'content-security-policy': [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://api.fontshare.com",
+    "font-src 'self' https://api.fontshare.com https://cdn.fontshare.com", "img-src 'self' data:",
+    "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
+  ].join('; '),
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+};
+
+/**
+ * True when a request's Host header is one the Room should answer: localhost, an IP literal,
+ * or the exact host name the person bound to with --host. DNS rebinding needs a domain name
+ * that resolves to the loopback address, so refusing every other name stops it.
+ */
+export function allowedHost(hostHeader, boundHost = '127.0.0.1') {
+  if (!hostHeader) return false;
+  let name;
+  try {
+    name = new URL(`http://${hostHeader}`).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (name === 'localhost' || name.endsWith('.localhost')) return true;
+  if (net.isIP(name.replace(/^\[|\]$/g, ''))) return true;
+  const bound = String(boundHost || '').toLowerCase();
+  return Boolean(bound) && !net.isIP(bound) && name === bound;
+}
+
 /** Parse argv into options; flags win over environment variables. */
 export function parseOptions(argv = [], env = process.env) {
   const o = {};
@@ -289,6 +321,11 @@ export async function startServer(opts = {}) {
   };
 
   const server = http.createServer((req, res) => {
+    // DNS rebinding guard: a hostile page can point its own domain at 127.0.0.1 and read the
+    // Room as same-origin. Rebinding always needs a domain name, so only localhost, an IP
+    // literal, or a host name the person bound to explicitly with --host is answered.
+    if (!allowedHost(req.headers.host, o.host)) return send(res, 421, { ok: false, error: 'The Room only answers on localhost.' });
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
     if (p === '/api/state') return send(res, 200, state);
@@ -327,7 +364,14 @@ export async function startServer(opts = {}) {
       }
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { ok: false, error: 'method not allowed' });
-    const rel = p === '/' || p === '/index.html' ? 'index.html' : decodeURIComponent(p).replace(/^\/+/, '');
+    let rel;
+    try {
+      rel = p === '/' || p === '/index.html' ? 'index.html' : decodeURIComponent(p).replace(/^\/+/, '');
+    } catch {
+      // A malformed escape such as "/%" must not take the server down.
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('Bad request');
+    }
     const file = path.normalize(path.join(PUBLIC, rel));
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });

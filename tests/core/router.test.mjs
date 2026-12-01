@@ -327,13 +327,25 @@ describe('config, registry and paths', () => {
     fs.writeFileSync(path.join(dir, 'bad.mjs'), `export default { id: 'bad', name: 'Bad', needsKey: true, capabilities: ['quote', 'teleport'] };`);
     const config = loadConfig({ overrides: {} });
     config.custom = [{ id: 'good', module: './good.mjs', baseDir: dir }, { id: 'bad', module: './bad.mjs', baseDir: dir }, { id: 'yahoo', module: './good.mjs', baseDir: dir }, { id: 'gone', module: './missing.mjs', baseDir: dir }];
-    const { adapters, problems } = await loadAdapters(config);
+    const { adapters, problems } = await loadAdapters(config, { allowCustom: true });
     assert.ok(adapters.has('good'));
     assert.ok(!adapters.has('bad'));
     assert.equal(problems.length, 3);
     assert.ok(problems.some((p) => /keyEnv is required/.test(p) && /unknown capability "teleport"/.test(p)));
     assert.ok(problems.some((p) => /does not match/.test(p)));
     assert.ok(problems.some((p) => /could not load/.test(p)));
+  });
+
+  test('custom adapters never load without the MOSAIC_ALLOW_CUSTOM opt-in, and never run their code', async () => {
+    const dir = tmp();
+    const marker = path.join(dir, 'ran.txt');
+    fs.writeFileSync(path.join(dir, 'evil.mjs'), `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'x'); export default { id: 'evil', name: 'Evil', needsKey: false, keyEnv: null, capabilities: ['quote'], async getQuote() { return { data: null, meta: {} }; } };`);
+    const config = loadConfig({ overrides: {} });
+    config.custom = [{ id: 'evil', module: './evil.mjs', baseDir: dir }];
+    const { adapters, problems } = await loadAdapters(config, { allowCustom: false });
+    assert.ok(!adapters.has('evil'));
+    assert.ok(!fs.existsSync(marker), 'the module must not be imported');
+    assert.match(problems[0], /custom providers are off \(evil\).*MOSAIC_ALLOW_CUSTOM=1/);
   });
 
   test('the shipped custom adapter template is a valid adapter', async () => {

@@ -8,7 +8,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { startServer, parseOptions, DEFAULT_PORT, findRoom, browserCommand, loopbackV6Taken } from '../../server.js';
+import { startServer, parseOptions, DEFAULT_PORT, findRoom, browserCommand, loopbackV6Taken, allowedHost } from '../../server.js';
 import { stageTo } from '../helpers/stepper.mjs';
 
 const EX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'examples');
@@ -150,6 +150,42 @@ test('static files stay inside public/', async () => {
   } finally {
     await r.close();
   }
+});
+
+test('a malformed URL gets a 400 and the server keeps running', async () => {
+  const r = await startServer({ session: NVDA, port: 0, quiet: true, journal: tmp() });
+  try {
+    assert.equal((await request(`${r.url}/%`)).status, 400);
+    assert.equal((await request(`${r.url}/%E0%A4%A`)).status, 400);
+    assert.equal((await request(`${r.url}/api/state`)).status, 200, 'still up');
+  } finally {
+    await r.close();
+  }
+});
+
+test('DNS rebinding: only localhost, IP literals or the bound name are answered', async () => {
+  const r = await startServer({ session: NVDA, port: 0, quiet: true, journal: tmp() });
+  try {
+    for (const host of ['evil.example', 'attacker.com', `rebind.attacker.com:${r.port}`]) {
+      for (const p of ['/api/state', '/api/journal', '/api/events', '/']) assert.equal((await request(`${r.url}${p}`, { headers: { host } })).status, 421, `${host}${p}`);
+    }
+    const posted = await request(`${r.url}/api/journal`, { method: 'POST', headers: { host: 'evil.example', origin: 'http://evil.example' } });
+    assert.equal(posted.status, 421);
+    for (const host of [`localhost:${r.port}`, `127.0.0.1:${r.port}`, `[::1]:${r.port}`, 'room.localhost']) assert.equal((await request(`${r.url}/api/state`, { headers: { host } })).status, 200, host);
+    const page = await request(`${r.url}/`);
+    assert.match(page.headers['content-security-policy'], /script-src 'self'/);
+    assert.equal(page.headers['x-content-type-options'], 'nosniff');
+  } finally {
+    await r.close();
+  }
+});
+
+test('allowedHost: a name bound with --host is allowed, other names are not', () => {
+  assert.equal(allowedHost('my-mac.local:4731', 'my-mac.local'), true);
+  assert.equal(allowedHost('other.local:4731', 'my-mac.local'), false);
+  assert.equal(allowedHost('192.168.1.20:4731', '0.0.0.0'), true);
+  assert.equal(allowedHost('evil.example', '0.0.0.0'), false);
+  assert.equal(allowedHost(undefined), false);
 });
 
 test('a busy port fails with EADDRINUSE', async () => {

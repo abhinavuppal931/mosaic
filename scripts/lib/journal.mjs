@@ -16,7 +16,9 @@ export function journalKey(council) {
   throw new Error('council has no ticker and is not a macro or portfolio job');
 }
 
+/** A key is a ticker-like name only, so no caller can reach a file outside the journal folder. */
 export function journalPath(dir, key) {
+  if (!/^[A-Z0-9][A-Z0-9.\-]{0,23}$/.test(String(key)) || String(key).includes('..')) throw new Error(`not a journal key: ${JSON.stringify(String(key).slice(0, 40))}`);
   return path.join(dir, `${key}.json`);
 }
 
