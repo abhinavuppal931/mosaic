@@ -95,7 +95,8 @@ When a provider fails, the router moves to the next one and labels the result `f
    }
    ```
 
-4. Run the contract test, inside the clone. It calls each capability once and checks the shapes:
+4. Turn custom adapters on in your shell with `MOSAIC_ALLOW_CUSTOM=1` (PowerShell: `$env:MOSAIC_ALLOW_CUSTOM = '1'`). A custom adapter runs code on your machine, so a config entry alone never loads one, and the setting is not read from `.env.local`. Without it, Mosaic reports the adapter as off and uses the built-in chain.
+5. Run the contract test, inside the clone. It calls each capability once and checks the shapes:
 
    ```bash
    node data/cli.mjs check-provider myvendor --symbol AAPL

@@ -20,12 +20,22 @@ export const BUILT_IN = Object.freeze([secEdgar, yahoo, treasury, bls, nyfed, fr
 /**
  * Load every adapter. Custom entries: { id, module } where module is resolved from `baseDir`
  * (the folder of the config file that listed it). Bad custom adapters are reported, not loaded.
+ *
+ * Custom adapters run code, so they load only when MOSAIC_ALLOW_CUSTOM=1 is set in the real
+ * process environment. A config entry alone is not enough: the agent can write files in the
+ * Mosaic home without a prompt, and must never be able to turn that into running code.
+ * The opt-in is read from process.env only, never from .env.local, for the same reason.
  * @returns {Promise<{ adapters: Map<string, object>, problems: string[] }>}
  */
-export async function loadAdapters(config, { baseDir = process.cwd() } = {}) {
+export async function loadAdapters(config, { baseDir = process.cwd(), allowCustom = process.env.MOSAIC_ALLOW_CUSTOM === '1' } = {}) {
   const adapters = new Map(BUILT_IN.map((a) => [a.id, a]));
   const problems = [];
-  for (const entry of config.custom || []) {
+  const custom = config.custom || [];
+  if (custom.length && !allowCustom) {
+    problems.push(`custom providers are off (${custom.map((c) => c?.id || '?').join(', ')}): set MOSAIC_ALLOW_CUSTOM=1 in your shell to load them`);
+    return { adapters, problems };
+  }
+  for (const entry of custom) {
     if (!entry?.module) {
       problems.push(`custom provider ${entry?.id || '?'}: "module" is required`);
       continue;

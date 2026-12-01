@@ -359,7 +359,7 @@ describe('custom adapter (template copied into a user folder)', () => {
     fs.writeFileSync(path.join(home, 'mosaic.config.json'), JSON.stringify({ custom: [{ id: 'myvendor', module: './myvendor.mjs' }], chains: { quote: ['myvendor', 'yahoo'] } }));
     const config = loadConfig({ userConfigPath: path.join(home, 'mosaic.config.json') });
     config.cache.enabled = false;
-    const { adapters, problems } = await loadAdapters(config);
+    const { adapters, problems } = await loadAdapters(config, { allowCustom: true });
     assert.deepEqual(problems, []);
     const fetchImpl = fakeFetch([{ match: /api\.example\.com\/v1\/quote/, body: { price: 12.5, currency: 'USD', timestamp: 1794862801 } }]);
     const router = createRouter({ config, adapters, env: createEnv({ env: { MYVENDOR_API_KEY: 'mv-secret' } }), series: loadSeries(), fetchImpl, now: () => NOW, sleep: async () => {} });
