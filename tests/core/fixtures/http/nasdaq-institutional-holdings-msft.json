@@ -1,0 +1,182 @@
+{
+ "data": {
+  "ownershipSummary": {
+   "SharesOutstandingPCT": {
+    "label": "Institutional Ownership",
+    "value": "85.50%"
+   },
+   "ShareoutstandingTotal": {
+    "label": "Total Shares Outstanding (millions)",
+    "value": "7,426"
+   },
+   "TotalHoldingsValue": {
+    "label": "Total Value of Holdings (millions)",
+    "value": "$3,129,148"
+   }
+  },
+  "activePositions": {
+   "asOf": null,
+   "headers": {
+    "positions": "Active Positions",
+    "holders": "Holders",
+    "shares": "Shares"
+   },
+   "rows": [
+    {
+     "positions": "Increased Positions",
+     "holders": "3,258",
+     "shares": "272,809,159"
+    },
+    {
+     "positions": "Decreased Positions",
+     "holders": "3,084",
+     "shares": "132,131,683"
+    },
+    {
+     "positions": "Held Positions",
+     "holders": "403",
+     "shares": "5,944,147,770"
+    },
+    {
+     "positions": "Total Institutional Shares",
+     "holders": "6,745",
+     "shares": "6,349,088,612"
+    }
+   ]
+  },
+  "newSoldOutPositions": {
+   "asOf": null,
+   "headers": {
+    "positions": "Active Positions",
+    "holders": "Holders",
+    "shares": "Shares"
+   },
+   "rows": [
+    {
+     "positions": "New Positions",
+     "holders": "301",
+     "shares": "46,070,728"
+    },
+    {
+     "positions": "Sold Out Positions",
+     "holders": "112",
+     "shares": "9,484,653"
+    }
+   ]
+  },
+  "holdingsTransactions": {
+   "totalRecords": "6745",
+   "institutionalHolders": "6,745 Institutional Holders",
+   "sharesHeld": "6,349,088,612 Total Shares Held",
+   "table": {
+    "asOf": null,
+    "headers": {
+     "ownerName": "Owner Name",
+     "date": "Date",
+     "sharesHeld": "Shares Held",
+     "sharesChange": "Change (Shares)",
+     "sharesChangePCT": "Change (%)",
+     "marketValue": "Value (In 1,000s)"
+    },
+    "rows": [
+     {
+      "ownerName": "Vanguard Group Inc",
+      "date": "12/31/2025",
+      "sharesHeld": "717,942,580",
+      "sharesChange": "15,955,898",
+      "sharesChangePCT": "2.273%",
+      "marketValue": "$353,838,001",
+      "url": "/market-activity/institutional-portfolio/vanguard-group-inc-61322"
+     },
+     {
+      "ownerName": "Blackrock, Inc.",
+      "date": "9/30/2026",
+      "sharesHeld": "607,119,181",
+      "sharesChange": "-247,932",
+      "sharesChangePCT": "-0.041%",
+      "marketValue": "$299,218,688",
+      "url": "/market-activity/institutional-portfolio/blackrock-inc-1287173"
+     },
+     {
+      "ownerName": "Vanguard Capital Management Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "486,084,806",
+      "sharesChange": "892,799",
+      "sharesChangePCT": "0.184%",
+      "marketValue": "$239,566,897",
+      "url": "/market-activity/institutional-portfolio/vanguard-capital-management-llc-1383464"
+     },
+     {
+      "ownerName": "State Street Corp",
+      "date": "9/30/2026",
+      "sharesHeld": "320,715,997",
+      "sharesChange": "5,062,791",
+      "sharesChangePCT": "1.604%",
+      "marketValue": "$158,064,879",
+      "url": "/market-activity/institutional-portfolio/state-street-corp-6697"
+     },
+     {
+      "ownerName": "Fmr Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "203,782,761",
+      "sharesChange": "17,822,695",
+      "sharesChangePCT": "9.584%",
+      "marketValue": "$100,434,334",
+      "url": "/market-activity/institutional-portfolio/fmr-llc-12407"
+     },
+     {
+      "ownerName": "Geode Capital Management, Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "192,443,381",
+      "sharesChange": "2,811,291",
+      "sharesChangePCT": "1.482%",
+      "marketValue": "$94,845,720",
+      "url": "/market-activity/institutional-portfolio/geode-capital-management-llc-396991"
+     },
+     {
+      "ownerName": "Vanguard Portfolio Management Llc",
+      "date": "9/30/2026",
+      "sharesHeld": "167,212,842",
+      "sharesChange": "-1,194,799",
+      "sharesChangePCT": "-0.709%",
+      "marketValue": "$82,410,849",
+      "url": "/market-activity/institutional-portfolio/vanguard-portfolio-management-llc-1366704"
+     },
+     {
+      "ownerName": "Jpmorgan Chase & Co",
+      "date": "9/30/2026",
+      "sharesHeld": "157,973,965",
+      "sharesChange": "22,800,449",
+      "sharesChangePCT": "16.868%",
+      "marketValue": "$77,857,469",
+      "url": "/market-activity/institutional-portfolio/jpmorgan-chase--co-8702"
+     },
+     {
+      "ownerName": "Morgan Stanley",
+      "date": "9/30/2026",
+      "sharesHeld": "126,900,925",
+      "sharesChange": "-773,736",
+      "sharesChangePCT": "-0.606%",
+      "marketValue": "$62,543,121",
+      "url": "/market-activity/institutional-portfolio/morgan-stanley-5929"
+     },
+     {
+      "ownerName": "Invesco Ltd.",
+      "date": "9/30/2026",
+      "sharesHeld": "102,846,333",
+      "sharesChange": "2,598,443",
+      "sharesChangePCT": "2.592%",
+      "marketValue": "$50,687,815",
+      "url": "/market-activity/institutional-portfolio/invesco-ltd-12291"
+     }
+    ]
+   }
+  }
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}
