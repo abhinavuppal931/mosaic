@@ -122,3 +122,9 @@ describe('recheck diff', () => {
     assert.equal(evalKill({ text: 't', fact: 'gross_margin', op: '<', value: 0.65 }, snapshotFacts({ facts: [] })).result, 'unknown');
   });
 });
+
+test('journal keys cannot reach files outside the journal folder', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-jkey-'));
+  for (const bad of ['../../.claude/settings', '..', '../X', 'A/B', 'C:\\X', '', 'A'.repeat(40)]) assert.throws(() => readJournal(dir, bad), /not a journal key/, bad);
+  for (const ok of ['MSFT', 'BRK.B', 'MACRO', 'PORTFOLIO', 'RDS-A']) assert.doesNotThrow(() => readJournal(dir, ok), ok);
+});

@@ -19,3 +19,4 @@ room/test/screens/*.png
 # Local noise
 .DS_Store
 Thumbs.db
+.claude/worktrees/
