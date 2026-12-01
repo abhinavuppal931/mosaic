@@ -17,20 +17,21 @@ Follow the path that matches the agent you are. Run each command on its own, and
    ```
 
    The two-command install, for older Claude Code: `claude plugin marketplace add abhinavuppal931/mosaic`, then `claude plugin install mosaic@mosaic`.
-4. **Find the plugin folder.** Run `claude plugin list --json` and read `installPath` for `mosaic@mosaic`.
-5. **Open the Room.** Start it in the background, so it keeps running:
+4. **Start Mosaic yourself.** Do not hand this step to the person. A plugin installed during a session usually loads without a reload, so check whether your skills now include `mosaic` (listed as `mosaic:mosaic`).
+   - If they do, run the `mosaic` skill with no arguments. It runs its first-run check, opens the Room in the browser on three finished example councils, and asks for the person's decision. Then go to step 6.
+   - If they don't, go to step 5.
+5. **Only if the `mosaic` skill isn't available yet.** Run `claude plugin list --json`, read `installPath` for `mosaic@mosaic`, and start the Room in the background:
 
    ```bash
    node "<installPath>/room/server.js" --open
    ```
 
-   It prints a link, usually http://localhost:4731, and opens the browser. Until the person runs a council of their own, it shows three finished example councils.
-   - If it says the Room is already open, give the person the link it printed.
-   - If port 4731 is taken by something else, it moves to the next free port and prints that link instead.
-6. **Hand over.** The plugin's `/mosaic` command works in a new Claude Code session, or after reloading plugins in this one. Tell the person, in plain words:
-   - "Type `/reload-plugins`, then `/mosaic`. Or, in a new terminal, run `claude "/mosaic"`."
-   - `/mosaic` checks their setup, then asks for their decision. For example: `/mosaic I plan to buy NVIDIA for a three-year hold`.
-   - The first time, it asks for a name and email for the SEC, which asks every client to identify itself. Both are sent only to sec.gov.
+   It opens the browser on the example councils, usually at http://localhost:4731 (the next free port if that one is taken). Then tell the person this, and nothing more technical: "Mosaic is installed. Type `/reload-plugins` and press Enter, then type `/mosaic` to start your first council."
+6. **Stay with the person through their first council.** Keep it plain:
+   - Ask for their decision in one line, for example "What are you deciding? For example: buy NVIDIA for a three-year hold." Then run the `mosaic` skill with their answer.
+   - The first time, Mosaic asks for a name and email for the SEC, which asks every client to identify itself. Say that both go only to sec.gov.
+   - Give the person the Room link to watch the debate. If the Room ever closes, they can ask you to reopen it, or type `/mosaic room`.
+   - Do not show file paths, plugin folders or `node` commands, and do not ask the person to run anything in a terminal.
 
 Do not ask the person for API keys. Mosaic works with free data sources by default.
 
