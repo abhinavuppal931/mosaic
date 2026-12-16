@@ -6,8 +6,8 @@
 
 **Investing legends debate your decision.**
 
-Simulated from their public work, with a scored verdict that shows where they disagree.<br>
-Free plugin for Claude Code. Not investment advice.
+A second opinion on your stock decision that argues back, from sourced numbers.<br>
+Simulated from their public work. Free plugin for Claude Code. Not investment advice.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![dependencies: zero](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](package.json)
@@ -18,7 +18,16 @@ Free plugin for Claude Code. Not investment advice.
 
 </div>
 
+Ask a chatbot about a stock you already like and it tends to agree with you, fill gaps with numbers it cannot source, and end on a hedge. Mosaic is built to do the opposite. It is for people who pick their own stocks, use AI for research, and want it to push back.
+
 You describe a decision, such as buying, adding to, trimming or selling a stock. Simulated investors argue it over three rounds from one sourced fact sheet: seven by default, including Buffett, Marks, Taleb and Burry, from a roster of thirteen. You get a scored verdict that keeps their disagreements visible, with what could go wrong, what would change the call, and a date to check again. A local page, the Room, shows it all live.
+
+## Why it is different
+
+- **It cannot just agree with you.** In Round 1, no investor knows which way you lean. The verdict shows how far the scores moved once they found out.
+- **Every number has a source.** All the investors argue from one fact sheet built from filings and public data, and every number carries its source and date. Missing data stays missing. A check script fails any quote or fact that is not real.
+- **Disagreement stays visible.** The verdict leads with where the investors split and keeps the minority view, instead of averaging everything into "hold".
+- **It remembers why you decided.** Each verdict goes into your journal with what would prove you wrong and a date to look again. `/mosaic recheck NVDA` runs a quick council on what changed since.
 
 ## See it in action
 
@@ -93,6 +102,8 @@ It also stress-tests a thesis, reviews a portfolio for concentration and ruin ri
 **Is this investment advice?** No. Mosaic grades how a decision was made, never the security. It sets no price targets, and any sizing is shown as education about how much loss you could survive, not a recommendation.
 
 **Does it cost anything?** Mosaic is free. It runs on your Claude Code plan, and a full council uses three sub-agent runs per investor. `--quick` costs less.
+
+**Which stocks does it cover?** The fullest fact sheets are for companies that file with the SEC, which includes foreign companies that file 20-F or 40-F reports. Macro questions use US data from the Treasury, the New York Fed and the BLS.
 
 **Do I need API keys?** No. It uses free public sources by default. Keys are optional and add more data: see [Data and keys](docs/DATA.md).
 
