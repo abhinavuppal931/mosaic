@@ -19,10 +19,10 @@ Steps in order. Each says who does it and how to check it.
 Description (under 120 characters):
 
 ```
-Simulated investing legends debate your decision in Claude Code and return a scored verdict. Not investment advice.
+Simulated investing legends argue your stock decision from sourced numbers, in Claude Code. Not investment advice.
 ```
 
-That is 115 characters.
+That is 114 characters. It names what sets Mosaic apart (sourced numbers, a debate) rather than only the format.
 
 Homepage: `https://abhinav-uppal-website.vercel.app`
 
