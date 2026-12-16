@@ -126,7 +126,7 @@ It also stress-tests a thesis, reviews a portfolio for concentration and ruin ri
 
 [Tour](docs/TOUR.md) · [How it works](docs/HOW-IT-WORKS.md) · [Data and keys](docs/DATA.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-Mosaic is made by Abhinav Uppal. More of his work is on [his website][site].
+Mosaic is made by Abhinav Uppal. Follow him on [X][x] or see his other projects on [GitHub][gh].
 
 ## Credits
 
@@ -134,4 +134,5 @@ Adapted from [Roast Room](https://github.com/nateherkai/roast-room) (MIT, AI Aut
 
 > **Mosaic grades how a decision was made. It is not investment advice.** Every investor in it is a simulation built from that person's public work, not the person. Quotes appear only with a source. Numbers carry their as-of dates; check them against the filings before acting.
 
-[site]: https://abhinav-uppal-website.vercel.app
+[x]: https://x.com/abhinavuppal_
+[gh]: https://github.com/abhinavuppal931

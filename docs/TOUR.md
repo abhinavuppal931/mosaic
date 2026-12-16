@@ -67,6 +67,7 @@ The debate and the verdict both fit a phone screen.
 
 ---
 
-Simulated investors, built from public work. Not investment advice. Back to the [README](../README.md). More from Abhinav Uppal on [his website][site].
+Simulated investors, built from public work. Not investment advice. Back to the [README](../README.md). More from Abhinav Uppal on [X][x] and [GitHub][gh].
 
-[site]: https://abhinav-uppal-website.vercel.app
+[x]: https://x.com/abhinavuppal_
+[gh]: https://github.com/abhinavuppal931
