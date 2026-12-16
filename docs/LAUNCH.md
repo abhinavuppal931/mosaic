@@ -24,9 +24,9 @@ Simulated investing legends argue your stock decision from sourced numbers, in C
 
 That is 114 characters. It names what sets Mosaic apart (sourced numbers, a debate) rather than only the format.
 
-Homepage: `https://abhinav-uppal-website.vercel.app`
+Homepage: `https://x.com/abhinavuppal_` until Abhinav's website has its own domain.
 
-The site URL lives in exactly two places, each a link reference at the bottom of the file: `[site]` in `README.md` and `[site]` in `docs/TOUR.md`. For a custom domain later, change those two lines and the homepage field above.
+The "find the maker" links live in exactly two places, each a pair of link references at the bottom of the file: `[x]` and `[gh]` in `README.md` and in `docs/TOUR.md`. When the website has a domain, add it there and set the homepage field above to it.
 
 Topics (lowercase, hyphens, 50 characters or fewer each, 20 at most):
 
