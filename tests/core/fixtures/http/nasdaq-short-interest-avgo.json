@@ -1,0 +1,171 @@
+{
+ "data": {
+  "symbol": "avgo",
+  "shortInterestTable": {
+   "headers": {
+    "settlementDate": "Settlement Date",
+    "interest": "Short Interest",
+    "avgDailyShareVolume": "Avg. Daily Share Volume",
+    "daysToCover": "Days to Cover"
+   },
+   "rows": [
+    {
+     "settlementDate": "11/13/2026",
+     "interest": "57,820,222",
+     "avgDailyShareVolume": "31,439,415",
+     "daysToCover": 1.8391
+    },
+    {
+     "settlementDate": "10/30/2026",
+     "interest": "51,943,604",
+     "avgDailyShareVolume": "21,966,567",
+     "daysToCover": 2.364666
+    },
+    {
+     "settlementDate": "10/15/2026",
+     "interest": "53,611,331",
+     "avgDailyShareVolume": "22,301,295",
+     "daysToCover": 2.403956
+    },
+    {
+     "settlementDate": "09/30/2026",
+     "interest": "54,197,605",
+     "avgDailyShareVolume": "23,378,908",
+     "daysToCover": 2.318227
+    },
+    {
+     "settlementDate": "09/15/2026",
+     "interest": "51,922,175",
+     "avgDailyShareVolume": "30,566,178",
+     "daysToCover": 1.698681
+    },
+    {
+     "settlementDate": "08/31/2026",
+     "interest": "50,451,889",
+     "avgDailyShareVolume": "20,841,544",
+     "daysToCover": 2.420737
+    },
+    {
+     "settlementDate": "08/14/2026",
+     "interest": "56,209,128",
+     "avgDailyShareVolume": "17,502,436",
+     "daysToCover": 3.211503
+    },
+    {
+     "settlementDate": "07/31/2026",
+     "interest": "61,196,152",
+     "avgDailyShareVolume": "19,024,490",
+     "daysToCover": 3.216704
+    },
+    {
+     "settlementDate": "07/15/2026",
+     "interest": "68,638,929",
+     "avgDailyShareVolume": "22,758,366",
+     "daysToCover": 3.015987
+    },
+    {
+     "settlementDate": "06/30/2026",
+     "interest": "70,123,497",
+     "avgDailyShareVolume": "31,423,228",
+     "daysToCover": 2.231582
+    },
+    {
+     "settlementDate": "06/15/2026",
+     "interest": "61,482,385",
+     "avgDailyShareVolume": "41,115,986",
+     "daysToCover": 1.49534
+    },
+    {
+     "settlementDate": "05/29/2026",
+     "interest": "58,477,285",
+     "avgDailyShareVolume": "20,370,381",
+     "daysToCover": 2.870702
+    },
+    {
+     "settlementDate": "05/15/2026",
+     "interest": "53,234,237",
+     "avgDailyShareVolume": "18,488,278",
+     "daysToCover": 2.879351
+    },
+    {
+     "settlementDate": "04/30/2026",
+     "interest": "51,011,972",
+     "avgDailyShareVolume": "19,678,864",
+     "daysToCover": 2.592221
+    },
+    {
+     "settlementDate": "04/15/2026",
+     "interest": "54,628,705",
+     "avgDailyShareVolume": "23,537,604",
+     "daysToCover": 2.320912
+    },
+    {
+     "settlementDate": "03/31/2026",
+     "interest": "53,367,717",
+     "avgDailyShareVolume": "27,225,115",
+     "daysToCover": 1.960238
+    },
+    {
+     "settlementDate": "03/13/2026",
+     "interest": "52,541,817",
+     "avgDailyShareVolume": "31,580,313",
+     "daysToCover": 1.663752
+    },
+    {
+     "settlementDate": "02/27/2026",
+     "interest": "47,599,197",
+     "avgDailyShareVolume": "19,631,459",
+     "daysToCover": 2.424639
+    },
+    {
+     "settlementDate": "02/13/2026",
+     "interest": "49,908,631",
+     "avgDailyShareVolume": "27,652,406",
+     "daysToCover": 1.804857
+    },
+    {
+     "settlementDate": "01/30/2026",
+     "interest": "54,204,502",
+     "avgDailyShareVolume": "26,822,222",
+     "daysToCover": 2.02088
+    },
+    {
+     "settlementDate": "01/15/2026",
+     "interest": "58,046,762",
+     "avgDailyShareVolume": "23,878,487",
+     "daysToCover": 2.430923
+    },
+    {
+     "settlementDate": "12/31/2025",
+     "interest": "55,143,814",
+     "avgDailyShareVolume": "43,227,054",
+     "daysToCover": 1.275678
+    },
+    {
+     "settlementDate": "12/15/2025",
+     "interest": "69,789,300",
+     "avgDailyShareVolume": "35,966,447",
+     "daysToCover": 1.9404
+    },
+    {
+     "settlementDate": "11/28/2025",
+     "interest": "56,351,035",
+     "avgDailyShareVolume": "26,330,762",
+     "daysToCover": 2.140122
+    },
+    {
+     "settlementDate": "11/14/2025",
+     "interest": "54,525,404",
+     "avgDailyShareVolume": "18,481,736",
+     "daysToCover": 2.950232
+    }
+   ]
+  }
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "data": {
+  "symbol": "msft",
+  "consensusOverview": {
+   "lowPriceTarget": 396.0,
+   "highPriceTarget": 675.0,
+   "priceTarget": 569.23,
+   "buy": 34,
+   "sell": 0,
+   "hold": 4
+  },
+  "historicalConsensus": [
+   {
+    "z": {
+     "buy": 31,
+     "hold": 1,
+     "sell": 0,
+     "date": "09/01/2026",
+     "consensus": "Buy",
+     "latest": null
+    },
+    "x": 1788220800,
+    "y": 450.92
+   },
+   {
+    "z": {
+     "buy": 32,
+     "hold": 1,
+     "sell": 0,
+     "date": "10/01/2026",
+     "consensus": "Buy",
+     "latest": null
+    },
+    "x": 1790812800,
+    "y": 461.52
+   },
+   {
+    "z": {
+     "buy": 34,
+     "hold": 4,
+     "sell": 0,
+     "date": "11/01/2026",
+     "consensus": "Buy",
+     "latest": {
+      "high": 526.0,
+      "avg": 520.18,
+      "low": 514.35
+     }
+    },
+    "x": 1793491200,
+    "y": 569.23
+   }
+  ]
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}

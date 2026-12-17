@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0">
+    <channel>
+        <copyright>Copyright (c) 2026 Yahoo Inc. All rights reserved.</copyright>
+        <description>Latest Financial News for MSFT</description>
+        <image>
+            <height>45</height>
+            <link>http://finance.yahoo.com/q/h?s=MSFT</link>
+            <title>Yahoo! Finance: MSFT News</title>
+            <url>https://s.yimg.com/rz/stage/p/yahoo_finance_en-US_h_p_finance_2.png</url>
+            <width>144</width>
+        </image>
+        <item>
+            <description>Synthetic summary 1.</description>
+            <guid isPermaLink="false">326cf7f0-cc96-3668-a68d-acb3440f41fd</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-1.html</link>
+            <pubDate>Mon, 30 Nov 2026 08:01:00 +0000</pubDate>
+            <title>Synthetic Yahoo headline 1 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 2.</description>
+            <guid isPermaLink="false">674346cf-6a14-31ac-8a07-2d7fb95a5a5b</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-2.html</link>
+            <pubDate>Mon, 30 Nov 2026 05:50:02 +0000</pubDate>
+            <title>Synthetic Yahoo headline 2 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 3.</description>
+            <guid isPermaLink="false">2736bca2-7b30-300a-b0cf-62fb6e9508fe</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-3.html</link>
+            <pubDate>Mon, 30 Nov 2026 05:12:49 +0000</pubDate>
+            <title>Synthetic Yahoo headline 3 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 4.</description>
+            <guid isPermaLink="false">297b1c1f-313a-3c25-b1f5-d3d12912f74b</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-4.html</link>
+            <pubDate>Mon, 30 Nov 2026 02:20:00 +0000</pubDate>
+            <title>Synthetic Yahoo headline 4 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 5.</description>
+            <guid isPermaLink="false">4a63db26-6c15-3dfc-a9d6-b5fb6ab45abc</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-5.html</link>
+            <pubDate>Sun, 29 Nov 2026 23:39:03 +0000</pubDate>
+            <title>Synthetic Yahoo headline 5 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 6.</description>
+            <guid isPermaLink="false">2e41b522-0a4e-301a-9aee-d5ec84ac7352</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-6.html</link>
+            <pubDate>Sun, 29 Nov 2026 19:17:00 +0000</pubDate>
+            <title>Synthetic Yahoo headline 6 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 7.</description>
+            <guid isPermaLink="false">30cb26a0-898e-3e89-bc94-ec48532555e1</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-7.html</link>
+            <pubDate>Sun, 29 Nov 2026 18:31:12 +0000</pubDate>
+            <title>Synthetic Yahoo headline 7 about MSFT</title>
+        </item>
+<item>
+            <description>Synthetic summary 8.</description>
+            <guid isPermaLink="false">236d38a5-f569-3006-8b12-a368ba5bab37</guid>
+            <link>https://finance.yahoo.com/news/synthetic-msft-8.html</link>
+            <pubDate>Sun, 29 Nov 2026 18:06:23 +0000</pubDate>
+            <title>Synthetic Yahoo headline 8 about MSFT</title>
+        </item>
+        <language>en-US</language>
+        <lastBuildDate>Mon, 30 Nov 2026 11:36:20 +0000</lastBuildDate>
+        <link>http://finance.yahoo.com/q/h?s=MSFT</link>
+        <title>Yahoo! Finance: MSFT News</title>
+    </channel>
+</rss>
