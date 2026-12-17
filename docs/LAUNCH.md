@@ -24,9 +24,9 @@ Simulated investing legends argue your stock decision from sourced numbers, in C
 
 That is 114 characters. It names what sets Mosaic apart (sourced numbers, a debate) rather than only the format.
 
-Homepage: `https://x.com/abhinavuppal_` until Abhinav's website has its own domain.
+Homepage: `https://abhinavuppal.co` (Abhinav's website, live since 16 Dec 2026).
 
-The "find the maker" links live in exactly two places, each a pair of link references at the bottom of the file: `[x]` and `[gh]` in `README.md` and in `docs/TOUR.md`. When the website has a domain, add it there and set the homepage field above to it.
+The "find the maker" links live in two kinds of places. In `README.md` and `docs/TOUR.md` they are link references at the bottom of the file: `[site]`, `[x]` and `[gh]`. In `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` the author and owner `url` is the website, which is what plugin directories show as the maker's link. The plugin's own `homepage` stays the GitHub repo.
 
 Topics (lowercase, hyphens, 50 characters or fewer each, 20 at most):
 
