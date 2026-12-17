@@ -1,6 +1,6 @@
 {
   "name": "mosaic",
-  "owner": { "name": "Abs", "url": "https://github.com/abhinavuppal931" },
+  "owner": { "name": "Abs", "url": "https://abhinavuppal.co" },
   "description": "Mosaic: a council of simulated investing legends for Claude Code.",
   "plugins": [
     {
